@@ -2607,22 +2607,22 @@ class Travel extends BtbObject
 
                 $days_bus_sa_limit = 10;
                 $tva_pct = AfwSession::config("tva_pct", 0);
-                $kaab_fees_pct = AfwSession::config("kaab_fees", 0.01);
+                $bisat_company_fees_pct = AfwSession::config("bisat company_fees", 0.01);
 
                 // attention :
                 // $total_amount contain fees already
-                // this is why $bus_sa_fees is not = $kaab_fees_pct * $total_amount  
-                // but = $kaab_fees_pct * $total_net_amount
+                // this is why $bus_sa_fees is not = $bisat_company_fees_pct * $total_amount  
+                // but = $bisat_company_fees_pct * $total_net_amount
                 // where :
-                $total_net_amount = $total_amount / ((1 + $kaab_fees_pct) * (1 + $tva_pct));
-                $bus_sa_fees = $kaab_fees_pct * $total_net_amount;
+                $total_net_amount = $total_amount / ((1 + $bisat_company_fees_pct) * (1 + $tva_pct));
+                $bus_sa_fees = $bisat_company_fees_pct * $total_net_amount;
 
 
 
                 $days_cancel_limit = 7;  // may be from settigns of travel company 
                 // @todo (but inside an interval fixed by BUS-SA depending on country SA e-trading law)
-                $kaab_fees_pct = 0.15;
-                $cancel_fees = round($kaab_fees_pct * $total_amount * 100) / 100.0;
+                $bisat_company_fees_pct = 0.15;
+                $cancel_fees = round($bisat_company_fees_pct * $total_amount * 100) / 100.0;
                 $hours_no_cancel_limit = 48;
                 return array($days_limit, $days_bus_sa_limit, $bus_sa_fees, $days_cancel_limit, $cancel_fees, $hours_no_cancel_limit);
         }

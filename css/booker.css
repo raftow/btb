@@ -1,6 +1,21 @@
-@import url("https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700,800,900");
+/* @import url("https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700,800,900");*/
+
+.front_btb_container {
+  float: right;
+  width: 100%;
+  background-color: #ffffff8a;
+}
+
+@media (min-width: 690px) {
+  .front_btb_container {
+    width: 690px;
+    margin-right: calc(50% - 345px);
+    margin-left: calc(50% - 345px);
+  }
 
 
+
+}
 
 dl,
 dt,
@@ -13126,7 +13141,7 @@ div.travel_minibox.step2 {
 }
 
 .front_step_text.hzm_data.front_step_help {
-  padding-right: 30px;
+  padding-right: 90px;
 }
 
 .hzm_data.front_step_text {
@@ -13471,11 +13486,11 @@ div.trips3>.my_main_photo {
   margin-left: 2.5%;
   float: right;
   min-width: 80px;
-  background-color: #657d9c;
-  padding: 18px;
-  border: 2px solid #657d9c;
+  background-color: #a8a8a8;
+  padding: 32px;
+  border: 2px solid #99a0a9;
   min-height: 130px;
-  font-size: 24px;
+  font-size: 18px;
   color: white;
   text-align: center;
 }
@@ -13594,12 +13609,12 @@ div.trips3>.my_main_photo {
 
 .test_period {
   background-color: #c00404 !important;
-  width: 30%;
+  width: 80%;
   float: right;
-  margin: 0 35%;
+  margin: 0 10%;
   padding: 20px;
   color: white;
-  font-size: 28px;
+  font-size: 22px;
   /* border-radius: 25px; */
   text-align: center;
 }
@@ -13683,9 +13698,9 @@ div.payment_price {
 
 .front_bloc.btb_trevelers_beds {
   float: right;
-  width: 40%;
-  margin-right: 30%;
-  margin-left: 30%;
+  width: 80%;
+  margin-right: 10%;
+  margin-left: 10%;
   text-align: center;
   max-width: 450px;
 }

@@ -1693,6 +1693,7 @@ span.hzm_ro_available_seat {
 tr.altitem.hzm_row_total {
     border-top: 1px #9e9a9a solid;
     border-bottom: 1px #9e9a9a solid;
+    background-color: #29de29;
 }
 
 textarea#rooms_spec,
@@ -7028,7 +7029,7 @@ tr.hzm_row_total>td.hzm_col_afw_credit {
     color: white !important;
     font-size: 18px !important;
     font-family: Montserrat !important;
-    text-align: center !important;
+    text-align: right !important;
     white-space: nowrap;
 }
 

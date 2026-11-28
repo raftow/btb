@@ -7,11 +7,11 @@
 }
 
 .content_container {
-    width: 60%;
-    margin: 70px 20%;
-    float: right;
-    font-size: 17px;
-    line-height: 24px;
+        width: 60%;
+        margin: 70px 20%;
+        float: right;
+        font-size: 17px;
+        line-height: 24px;
 }
 
 .content_title {
@@ -20,13 +20,12 @@
         margin-bottom: 10px;
 }
 
-.bulles{
-        margin-right: 45px;  
+.bulles {
+        margin-right: 45px;
         line-height: 30px;
 }
 
-.bulles>div.bulle01 
-{
+.bulles>div.bulle01 {
         margin-right: -40px;
         margin-top: 4px;
 }
@@ -135,26 +134,26 @@ div.content_form>form>.in-group-customer_data {
 
 @media (max-width: 507px) {
         .content_form {
-                width: 96% !important;  
-                margin: 0 2% 33px 2% !important; 
+                width: 96% !important;
+                margin: 0 2% 33px 2% !important;
         }
 
         .register_pic {
-                width: 96% !important;  
-                margin: 0 2% 33px 2% !important; 
+                width: 96% !important;
+                margin: 0 2% 33px 2% !important;
         }
 }
 
 
 @media (max-width: 1107px) {
         .content_form {
-                width: 80%;  
-                margin: 0 10% 33px 10%; 
+                width: 80%;
+                margin: 0 10% 33px 10%;
         }
 
         .register_pic {
-                width: 80%;  
-                margin: 0 10% 33px 10%; 
+                width: 80%;
+                margin: 0 10% 33px 10%;
         }
 }
 
@@ -186,13 +185,13 @@ div#fg-warn {
 
 @media (max-width: 1177px) {
         .register_success {
-                width: 0;   
+                width: 0;
                 height: 0;
                 visibility: hidden;
                 display: none;
         }
 
         .register_success_message {
-                width: 100%;   
+                width: 100%;
         }
 }

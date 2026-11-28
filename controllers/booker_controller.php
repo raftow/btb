@@ -237,12 +237,12 @@ class BookerController extends AfwController
                 return $custom_scripts;
         }
 
-        public function myTickets($request)
+        public function myTickets(array $request)
         {
                 $data = $request;
                 $customerObj = AfwSession::getCustomerConnected();
-                $data["front_header_page"] = "btb/front_header.php";
-                $data["front_footer"] = "lib/hzm/web/hzm_simple_footer.php";
+                // $data["front_header_page"] = "btb/front_header.php";
+                // $data["front_footer"] = "lib/hzm/web/hzm_simple_footer.php";
                 if (!$customerObj) $this->renderPage("crm", "customer_login", $data, "", "يجب تسجيل الدخول أولا حتى تتمكن من مشاهدة حجوزاتك");
                 foreach ($request as $key => $value) $$key = $value;
                 $ticketList = Booking::loadMyTickets($customerObj->id);

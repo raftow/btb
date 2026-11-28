@@ -11,7 +11,7 @@ $config_arr = [
 
         'development_mode' => true,
 
-        'kaab_fees' => 0.01,
+        'bisat company_fees' => 0.01,
 
         'tva_pct' => 0.0,
 

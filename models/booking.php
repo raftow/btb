@@ -1625,30 +1625,31 @@ class Booking extends BtbObject
                 }
 
 
-                // kaab booking fees
+                // bisat company booking fees
 
                 // $nb_beds = $nb_single_beds + $nb_room2_beds + $nb_single_beds + $nb_room3_beds + $nb_room4_beds + $nb_room5_beds + $nb_room6_beds;
                 // $travelers_nb = intval($this->getVal("travelers_nb"));
                 // $trips_reel_nb = intval($travelTemp->getVal("trips_nb")) - 1;
 
                 //($nb_beds*0.8 + 0.4*$travelers_nb + 1.2*$nb_seats)*(2*$trips_reel_nb-1)
-                // $kaab_fees_pct from settings @todo
-                $kaab_fees_pct = AfwSession::config("kaab_fees", 0.01);
-                $kaab_fees_tmp = $total_amount * $kaab_fees_pct;
+                // $bisat_company_fees_pct from settings @todo
+                $bisat_company_fees_pct = AfwSession::config("bisat-company-fees", 0.02);
+                $bisat_company_fees_tmp = $total_amount * $bisat_company_fees_pct;
+                $bisat_precision = 1; // 100;
                 $nb_units = 1; //$travelers_nb;
-                $kaab_fees_unit = round(100 * $kaab_fees_tmp / $nb_units) / 100;
-                $kaab_fees = $kaab_fees_unit * $nb_units;
+                $bisat_company_fees_unit = round($bisat_precision * $bisat_company_fees_tmp / $nb_units) / $bisat_precision;
+                $bisat_company_fees = $bisat_company_fees_unit * $nb_units;
                 $row_num += 10;
                 $billSeatsObj = BillingRow::loadByMainIndex($bill->getId(), "booking-fees", $create_obj_if_not_found = true);
                 $billSeatsObj->set("row_num", $row_num);
-                $kaab_fees_pctage = $kaab_fees_pct * 100;
-                $desc = " رسوم الحجز ($kaab_fees_pctage%)";
+                $bisat_company_fees_pctage = $bisat_company_fees_pct * 100;
+                $desc = " رسوم الحجز ($bisat_company_fees_pctage%)";
                 $billSeatsObj->set("description", $desc);
                 // @todo : price from config
-                $unit_amount = $kaab_fees_unit;
+                $unit_amount = $bisat_company_fees_unit;
                 $billSeatsObj->set("unit_amount", $unit_amount);
                 $billSeatsObj->set("unit_nb", 1);
-                $row_amount = $kaab_fees;
+                $row_amount = $bisat_company_fees;
                 $billSeatsObj->set("row_amount", $row_amount);
                 $total_amount += $row_amount;
                 $billSeatsObj->commit();
@@ -1670,7 +1671,7 @@ class Booking extends BtbObject
                         $billSeatsObj->set("row_num", $row_num);
                         $billSeatsObj->set("description", $desc = "تخفيض على رسوم الحجز ");
                         // @todo : price from config
-                        $unit_amount = round($kaab_fees_unit * ($pct_discount_booking_fees)) / 100;
+                        $unit_amount = round($bisat_company_fees_unit * ($pct_discount_booking_fees)) / 100;
                         $billSeatsObj->set("unit_amount", $unit_amount);
                         $billSeatsObj->set("unit_nb", $nb_units);
                         $row_amount = $unit_amount * $nb_units;

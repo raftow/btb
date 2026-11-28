@@ -1,6 +1,6 @@
 <div class="booker_bg_pic">
         <div class="booker_bg">
-                <?
+                <?php
                 /**
                  * @var array $dataxv
                  * @var Booking $ticketObj
@@ -192,7 +192,7 @@
 
                                 </div>
                         </div>
-                <?
+                <?php
                 }
                 ?>
         </div>

@@ -556,7 +556,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                 </div>
                                                 <div class="calque-ad">
                                                         <div class="ad-body">
-                                                                <img class='ad-picture' src='pic/kaaba.jpg' />
+                                                                <img class='ad-picture' src='pic/bisat companya.jpg' />
                                                         </div>
                                                 </div>
                                         </div>

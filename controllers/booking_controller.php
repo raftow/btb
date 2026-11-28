@@ -350,8 +350,8 @@ class BookingController extends AfwStepsController
                 }
 
 
-                $this->addStep("billing", "الفاتورة التفصيلية", "سداد", "", true);
-                $this->addStep("paymode", "إختيار طريقة الدفع", "انهاء", "", true);
+                $this->addStep("billing", "الفاتورة التفصيلية", "الدفع", "", true);
+                $this->addStep("paymode", "إختيار طريقة الدفع", "الدفع", "", true);
                 $this->addStep("payment", "بيانات الدفع", "موافق", "", true);
                 $this->addStep("ticket", "معاينة / طباعة التذكرة والعقد", "انتهى", "", true);
         }
@@ -374,6 +374,7 @@ class BookingController extends AfwStepsController
                 $data["travelObj"] = $travelObj = self::getTravelObject($request);
                 if ($travelObj) {
                         $data["tid"] = $travelObj->id;
+                        $data["ttid"] = $travelObj->getVal("travel_template_id");
                 }
 
 
@@ -405,6 +406,10 @@ class BookingController extends AfwStepsController
 
                         $data["travelers"] = $bookingObj->getVal("travelers_nb");
                         $data["booking_id"] = $bookingObj->id;
+
+                        $booking_id_padded = AfwStringHelper::left_complete_len($bookingObj->id, 8);
+                        $booking_ref = "P" . $data["ttid"] . "-T" . $data["tid"] . "-B" . $data["tid"] . $booking_id_padded;
+                        $data["booking_ref"] = $booking_ref;
                 }
 
                 if (!$customerObj) {
@@ -482,12 +487,16 @@ class BookingController extends AfwStepsController
                 return $data;
         }
 
+        //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         /**
          * @return array
          */
         protected function finalizeDataFromRequest(array $data, string $step_name)
         {
-                $data["div_step"] = $this->renderInternal("btb", $step_name, $data);
+                $tpl_name = $data["tpl_name"];
+                if (!$tpl_name) $tpl_name = $step_name;
+                $data["div_step"] = $this->renderInternal("btb", $tpl_name, $data);
+                // if ($step_name == "payment") die("div_step of $step_name/$tpl_name is : " . $data["div_step"]);
                 $data["div_navigation"] = $this->renderInternal("lib", "steps_navigate", $data);
                 return $data;
         }
@@ -996,7 +1005,7 @@ class BookingController extends AfwStepsController
                 $arr_notes[] = "يمكنك الإطلاع على تفاصيل الفاتورة قبل السداد كما هو مفصل أدناه";
                 $arr_notes[] = "قمنا بحفظ حجزك وفي حال عدم السداد خلال  $days_limit يوم سيتم الغاء حجز المقاعد والغرف ولكن بامكانك تحديث حجزك واختيار المقاعد والغرف من جديد حسب المتوفر حينئذ";
                 $arr_notes[] = "في بعض البرامج يوجد خصومات خاصة للحجز والسداد المبكر";
-                // kaab_bus_sa limit the max of days_no_cancel_limit to 5 days = 120h
+                // bisat company limit the max of days_no_cancel_limit to 5 days = 120h
                 if ($hours_no_cancel_limit <= 120) $arr_notes[] = "عند إلغاء الحجز قبل أقل من $hours_no_cancel_limit ساعة من موعد الرحلة لا يمكن استرجاع المبلغ";
                 $arr_notes[] = "عند إلغاء الحجز قبل أقل من $days_cancel_limit أيام من تاريخ الرحلة، يتم خصم رسوم الإلغاء بقيمة $cancel_fees ريال";
                 $arr_notes[] = "عند إلغاء الحجز قبل أقل من $days_bus_sa_limit أيام من تاريخ الرحلة، لا يتم استرجاع رسوم الحجز لصالح منصة بساط بقيمة $bus_sa_fees ريال";
@@ -1141,12 +1150,12 @@ class BookingController extends AfwStepsController
 
 
         /******************************** payment step ********************************************** */
-        public function initPaymentData($request)
+        public function initPaymentData(array $request)
         {
                 return $this->getDataFromRequest($request, "payment");
         }
 
-        public function validatePayment($request)
+        public function validatePayment(array $request)
         {
                 // by default ok
                 $request["payment_ok"] = true;
@@ -1159,49 +1168,72 @@ class BookingController extends AfwStepsController
                 return array($request, $request["payment_ok"]);
         }
 
-        public function payment($request)
+
+
+        public function payment_info(array $data)
         {
-                $lang = AfwLanguageHelper::getGlobalLanguage();
-                foreach ($request as $key => $value) $$key = $value;
-                $data = $this->initPaymentData($request);
-                $bookingObj = $this->getObject($request);
-                if (!$bookingObj) $this->renderError("action payment fail no booking object : how to work without booking object");
-                // echo("request = ".var_export($request,true)."<br><br>");
-                $travelObj = self::getTravelObject($request);
-                if (!$travelObj) $this->renderError("action payment fail no travel object : how to work without travel object");
 
-                $companyObj = $travelObj->het("work_branch_id");
-                if (!$companyObj) $this->renderError("action payment fail no company object : how to work without company object");
+                $bookingObj = $this->getObject($data);
+                $travelObj = self::getTravelObject($data);
+                $data["missed"] = "";
+                if ($bookingObj and $travelObj) {
+                        $data["bookingObj"] = $bookingObj;
+                        $data["travelObj"] = $travelObj;
+                        // $companyObj = $travelObj->het("work_branch_id");
+                        $paymentModeObj = $bookingObj->het("payment_mode_id");
+                        if ($paymentModeObj) {
+                                $pm_code = $paymentModeObj->getVal("lookup_code");
+                                $data["current_option"] = $pm_code;
+                                $data["tpl_name"] = $pm_code . "_payment_form";
+                        } else {
+                                $data["missed"] .= " paymentModeObj";
+                        }
+                } else {
+                        if (!$bookingObj) $data["missed"] .= " bookingObj";
+                        if (!$travelObj) $data["missed"] .= " travelObj";
+                }
+                return $data;
+        }
 
-                $paymentModeObj = $bookingObj->het("payment_mode_id");
-                if (!$paymentModeObj) $this->renderError("action payment fail no valid paiement mode selected");
-                $pm_code = $paymentModeObj->getVal("lookup_code");
+        public function payment_help(array $data)
+        {
+                // $total_amount = $bookingObj->myTotalAmount();
+                $bookingObj = $data["bookingObj"];
+                if ($bookingObj) {
 
-                $data["travelObj"] = $travelObj;
+                        $paid_amount = $bookingObj->getVal("paid_amount");
+                        $data["paid_amount"] = $paid_amount;
+                        $arr_notes = array();
+                        $arr_notes[] = "المبلغ المستحق<div class='payment_price'>$paid_amount</div> ريال";
+                        if (($data["current_option"] == "visa") or ($data["current_option"] == "stc_pay")) {
+                                $arr_notes[] = "أدخل رقم البطاقة";
+                                $arr_notes[] = "أدخل الاسم الأول لصاحب البطاقة";
+                                $arr_notes[] = "أدخل الرمز السر في ظهر البطاقة";
+                        } elseif ($data["current_option"] == "transfer") {
+                                $arr_notes[] = "تواصل واتساب مع المشرف المبين رقمه في الأسفل";
+                                $arr_notes[] = "أو اضغط هنا : <a target='__whatsapp' href='https://wa.me/0598660899'>0598660899</a>";
+                                $arr_notes[] = "أعلمه برقم حجزك وهو : " . $data["booking_ref"];
+                                $arr_notes[] = "أعلمه بالمبلغ الذي ستقوم بتحويله";
+                                $arr_notes[] = "قم بتحويل المبلغ إلى الحساب المبين في الأسفل";
+                                $arr_notes[] = "أعلمه باكتمال التحويل ويفضل ارفاق السند";
+                                $arr_notes[] = "دقائق وسيخبرك لك المشرف تأكيد حجزك";
+                                $arr_notes[] = "بعد أن يؤكد لك الحجز اضغط تالي واحتفظ بصورة التذكرة إلى يوم الرحلة";
+                        }
 
-                $data["current_step"] = $this->getStepNumByName("payment");
-                $data["current_option"] = $pm_code;
+                        $data["step_help"] = "<div><strong>طريقة السداد :</strong></div>" . AfwFormatHelper::toHtml(AfwHtmlHelper::genereBulles($arr_notes));
+                }
 
+                return $data;
+        }
 
-                $total_amount = $bookingObj->myTotalAmount();
-                $paid_amount = $bookingObj->getVal("paid_amount");
-                $arr_notes = array();
-                $arr_notes[] = "المبلغ المستحق<div class='payment_price'>$paid_amount</div> ريال";
-                $arr_notes[] = "أدخل رقم البطاقة";
-                $arr_notes[] = "أدخل الاسم الأول لصاحب البطاقة";
-                $arr_notes[] = "أدخل كلمة السر";
-                $data["step_help"] = "<div><strong>طريقة السداد :</strong></div>" . AfwFormatHelper::toHtml(AfwHtmlHelper::genereBulles($arr_notes));
+        public function payment(array $request)
+        {
+                $data = $this->global_info($request);
+                $data = $this->payment_info($data);
+                $data = $this->payment_help($data);
 
-                $data["bookingObj"] = $bookingObj;
+                $data = $this->initPaymentData($data);
 
-                $data_payment = array();
-
-
-                $data_payment["paid_amount"] = $paid_amount;
-                //$data_paymode["points"] = $companyObj->getPointsForCompletePayment($total_amount);
-
-                $data["div_step"] = $this->renderInternal("btb", $pm_code . "_payment_form", $data_payment);
-                $data["div_navigation"] = $this->renderInternal("lib", "steps_navigate", $data);
 
                 // call the view
                 $this->render("btb", "book", $data);
