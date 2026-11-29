@@ -8,6 +8,11 @@ class BtbObject extends AfwMomkenObject
                 else return "SAR";
         }
 
+        public function containResidence()
+        {
+                return $this->sureIs("full_residence");
+        }
+
         public static function userIsSuperAdmin($objme = null)
         {
                 if (!$objme)

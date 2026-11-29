@@ -195,7 +195,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                                                                 $props["name"] = "period";
                                                                                                                 $props["id"] = "period";
                                                                                                                 $props["required"] = true;
-                                                                                                                $props["default_value"] = 4;
+                                                                                                                $props["default_value"] = 2;
                                                                                                                 echo AfwInputHelper::drop_down($modda_id_val, $selected = array($period), $props);
                                                                                                                 ?>
                                                                                                         </div>

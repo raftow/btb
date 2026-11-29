@@ -8,13 +8,13 @@ class BookingController extends AfwStepsController
         public function prepareMenuTokens($lang, $role, $selected_menu, $options)
         {
 
-                $login_template = AfwSession::config("customer-login-template", "right-left");
+                $login_template = AfwSession::config("customer-login-template", "login");
                 $xmodule = AfwSession::currentCompanyOrDepartmentCode();
                 $module = UfwUrlManager::currentURIModule();
                 $company = AfwSession::currentCompany();
                 $login_out_css = "sign-in";
                 $login_out_cl = "login $login_template";
-                $login_page = "login-$login_template.php";
+                $login_page = "$login_template.php";
 
                 $login_title = AfwLanguageHelper::translateKeyword("LOGIN", $lang);
                 $logout_title = AfwLanguageHelper::translateKeyword("LOGOUT", $lang);
@@ -352,7 +352,7 @@ class BookingController extends AfwStepsController
 
                 $this->addStep("billing", "الفاتورة التفصيلية", "الدفع", "", true);
                 $this->addStep("paymode", "إختيار طريقة الدفع", "الدفع", "", true);
-                $this->addStep("payment", "بيانات الدفع", "موافق", "", true);
+                $this->addStep("payment", "بيانات الدفع", "تالي", "", true);
                 $this->addStep("ticket", "معاينة / طباعة التذكرة والعقد", "انتهى", "", true);
         }
 
@@ -371,7 +371,7 @@ class BookingController extends AfwStepsController
         protected function getSpecialDataFromRequest(array $request, string $step_name)
         {
                 $data = $request;
-                $data["travelObj"] = $travelObj = self::getTravelObject($request);
+                $data["travelObj"] = $travelObj = self::getTravelObject($data);
                 if ($travelObj) {
                         $data["tid"] = $travelObj->id;
                         $data["ttid"] = $travelObj->getVal("travel_template_id");
@@ -406,43 +406,21 @@ class BookingController extends AfwStepsController
 
                         $data["travelers"] = $bookingObj->getVal("travelers_nb");
                         $data["booking_id"] = $bookingObj->id;
-
-                        $booking_id_padded = AfwStringHelper::left_complete_len($bookingObj->id, 8);
-                        $booking_ref = "P" . $data["ttid"] . "-T" . $data["tid"] . "-B" . $data["tid"] . $booking_id_padded;
-                        $data["booking_ref"] = $booking_ref;
                 }
 
                 if (!$customerObj) {
                         $customerObj = AfwSession::getCustomerConnected();
                         // if the customer is authenticated use his data
                         if ($customerObj) $data["customer_origin"] = "المتصل";
-                        elseif ($request["mobile"] and $request["birth_date"]) {
-                                $customerObj = CrmCustomer::loadByMobileAndBirthDate($request["mobile"], $request["birth_date"]);
-                        }
                 }
 
                 $data["customerObj"] = $customerObj;
 
                 if (!$travelObj) $this->renderError("this request can not provide the travel object => " . var_export($request, true));
                 if (!$data["city_id"]) $data["city_id"] = $travelObj->getVal("depart_city_id");
-                $data["customer_origin"] = "الجديد";
-                if ($data["date_system"] == "greg") {
-                        $data["entered_birth_gdate"] = $request["birth_gdate"];
-                } else {
-                        if ($request["birth_date"]) {
-                                $data["entered_birth_gdate"] = AfwDateHelper::hijriToGreg($request["birth_date"]);
-                        } else {
-                                $data["entered_birth_gdate"] = $request["birth_gdate"];
-                                $request["birth_date"] = AfwDateHelper::gregToHijri($request["birth_gdate"]);
-                        }
-                }
-                $data["birth_gdate"] = $data["entered_birth_gdate"];
-                $data["birth_date"] = AfwDateHelper::gregToHijri($request["birth_gdate"]);
-                if (!$data["birth_date"] or !$data["birth_gdate"]) {
-                        list($default_birth_date,) = explode(" ", AfwDateHelper::addDatetimeToGregDatetime('', -40));
-                        $data["birth_gdate"] = AfwDateHelper::inputFormatDate($default_birth_date);
-                        $data["birth_date"] = AfwDateHelper::gregToHijri($default_birth_date);
-                }
+
+                $date_log = "";
+
 
                 if ($customerObj) {
                         $data["mobile_readonly"] = "readonly";
@@ -458,7 +436,20 @@ class BookingController extends AfwStepsController
                         if (!$data["customer_id"]) $data["customer_id"] = $customerObj->id;
                         list($birth_gdate,) = explode(" ", $customerObj->getVal("birth_date"));
                         $data["birth_gdate"] = AfwDateHelper::inputFormatDate($birth_gdate);
-                        $data["birth_date"] = AfwDateHelper::gregToHijri($birth_gdate);
+                } else {
+                        if (($data["date_system"] != "greg") and $request["birth_date"]) {
+                                $data["birth_gdate"] = AfwDateHelper::hijriToGreg($request["birth_date"]);
+                                // die("rafik dbg 261129 birth_gdate = " . $data["birth_gdate"]);
+                        }
+
+
+                        if (!$data["birth_gdate"]) {
+                                list($default_birth_date,) = explode(" ", AfwDateHelper::addDatetimeToGregDatetime('', -40));
+                                $data["birth_gdate"] = AfwDateHelper::inputFormatDate($default_birth_date);
+                        } elseif ($data["mobile"]) {
+                                $customerObj = CrmCustomer::loadByMobileAndBirthDate($data["mobile"], $data["birth_gdate"]);
+                                $data["customer_origin"] = "بيانات الجوال وتاريخ الميلاد";
+                        }
                 }
 
 
@@ -577,7 +568,7 @@ class BookingController extends AfwStepsController
                         $request["customer_ok"] = false;
                         $request["birth_date_error"] = $request["birth_gdate_error"] = "الرجاء التثبت من تاريخ الميلاد : <br>\n
                                                       G:" . $request["birth_gdate"] . "<br>\n
-                                                      H:" . $request["birth_date"];
+                                                      H:" . $request["birth_date"] . "<br>\n " . $request["date_log"];
                         $request["all_error"] .= $request["birth_date_error"] . "<br>";
                 }
 
@@ -595,8 +586,7 @@ class BookingController extends AfwStepsController
                 if (!$customerObj) {
 
                         // create or update this customer
-                        $idn = CrmCustomer::suggestCustomerIdn($birth_gdate);
-                        $customerObj = CrmCustomer::loadByMobileAndBirthDate($mobile, $birth_gdate, true, $idn, 5);
+                        $customerObj = CrmCustomer::loadByMobileAndBirthDate($mobile, $birth_gdate, true);
                         if ($travelObj and $travelObj->id and $customerObj and !$customerObj->getVal("city_id")) {
                                 $customerObj->set("city_id", $travelObj->getVal("depart_city_id"));
                         }
@@ -840,11 +830,11 @@ class BookingController extends AfwStepsController
         public function seats_help(array $data)
         {
                 $data["step_help"] = AfwFormatHelper::toHtml("<strong>طريقة إستخدام الإستمارة السابقة :</strong>
-+1+ يمكنك تعديل عدد المقاعد أو عدد السراير من الزر الأزرق اعلاه
-+2+ لا يمكن تحديد أكثر من عدد المقاعد المطلوبة
-+3+ في حال تغيير مقعد بآخر انقر عليه لإزالة التظليل ثم ظلل على المقعد الجديد
-");
 
++1+ لا يمكن تحديد أكثر من عدد المقاعد المطلوبة
++2+ في حال أردت تغيير مقعد بآخر انقر عليه مرة أخرى لإزالة التظليل ثم ظلل على المقعد الجديد
+");
+                // +1+ يمكنك تعديل عدد المقاعد أو عدد السراير من الزر الأزرق اعلاه
                 // +4+ يمكنك تقسيم المسافرين على أكثر من مركبة ويجب في هذه الحالة مشاركة اصدار التذكرة مع المجموعة الثانية للاستظهار بها عند الركوب
 
                 if ($data["travelObj"]) {
@@ -855,7 +845,7 @@ class BookingController extends AfwStepsController
                          */
 
                         $travelObj = $data["travelObj"];
-                        $data["bus_seats_select"] = $travelObj->getBusSeatsSelector(1, $data["travelers"], $bookingObj->id, $bookingObj);
+                        $data["bus_seats_select"] = $travelObj->getBusSeatsSelector(1, $data["travelers"], $bookingObj);
                 }
 
                 return $data;
@@ -924,7 +914,7 @@ class BookingController extends AfwStepsController
                 else $fondok = "الفندق";
 
                 $arr_notes[] = "يتم تسكين جميع المسافرين لهذا الحجز في نفس $fondok";
-                $arr_notes[] = "في حال الرغبة في اختيار فنادق متعدده يجب قسمة الحجز إلى أكثر من حجز كل فريق متفق الرغبات في حجز منفصل";
+                $arr_notes[] = "في حال الرغبة في اختيار فنادق متعدده يجب قسمة الحجز إلى أكثر من حجز ";
 
                 $arr_notes[] = "قم باختيار $fondok";
                 $arr_notes[] = "بعد الإطلاع على الأسعار، قم باختيار نوع السكن في الأسفل";
@@ -1094,7 +1084,9 @@ class BookingController extends AfwStepsController
                 $arr_notes[] = "قم أولا باختيار المبلغ الذي ترغب في سداده الآن";
                 $arr_notes[] = "اختيارك هو المظلل عليه باللون الأزرق";
                 $arr_notes[] = "سداد كامل المبلغ الآن يكسبك نقاط عميل وفي";
-                $arr_notes[] = "ثم اختر أحد طرق السداد المتاحة والمناسبة لك";
+                $arr_notes[] = "اختر أحد طرق السداد المتاحة والمناسبة لك";
+                $arr_notes[] = "هذا الحجز محفوظ في قائمة 'حجوزاتي' على يمين الشاشة";
+                $arr_notes[] = "يجب تأكيد الحجز بالسداد قبل مضي 24 ساعة لضمان المقاعد";
                 $data["step_help"] = "<div><strong>طريقة السداد :</strong></div>" . AfwFormatHelper::toHtml(AfwHtmlHelper::genereBulles($arr_notes));
 
                 return $data;
@@ -1142,6 +1134,7 @@ class BookingController extends AfwStepsController
 
                 $bookingObj->set("payment_mode_id", $payment_mode_id);
                 $bookingObj->set("paid_amount", $amount_to_pay);
+                $bookingObj->set("full_name", $customerObj->calc("full_name") . " / " . $bookingObj->getBookingReference());
                 $bookingObj->commit();
 
                 return $request;
@@ -1212,12 +1205,12 @@ class BookingController extends AfwStepsController
                         } elseif ($data["current_option"] == "transfer") {
                                 $arr_notes[] = "تواصل واتساب مع المشرف المبين رقمه في الأسفل";
                                 $arr_notes[] = "أو اضغط هنا : <a target='__whatsapp' href='https://wa.me/0598660899'>0598660899</a>";
-                                $arr_notes[] = "أعلمه برقم حجزك وهو : " . $data["booking_ref"];
+                                $arr_notes[] = "أعلمه برقم حجزك وهو : " . $bookingObj->getBookingReference();
                                 $arr_notes[] = "أعلمه بالمبلغ الذي ستقوم بتحويله";
                                 $arr_notes[] = "قم بتحويل المبلغ إلى الحساب المبين في الأسفل";
                                 $arr_notes[] = "أعلمه باكتمال التحويل ويفضل ارفاق السند";
-                                $arr_notes[] = "دقائق وسيخبرك لك المشرف تأكيد حجزك";
-                                $arr_notes[] = "بعد أن يؤكد لك الحجز اضغط تالي واحتفظ بصورة التذكرة إلى يوم الرحلة";
+                                $arr_notes[] = "دقائق وسوف يخبرك المشرف بتأكيد حجزك";
+                                $arr_notes[] = "حينئذ اضغط تالي واحتفظ بصورة التذكرة إلى يوم الرحلة";
                         }
 
                         $data["step_help"] = "<div><strong>طريقة السداد :</strong></div>" . AfwFormatHelper::toHtml(AfwHtmlHelper::genereBulles($arr_notes));

@@ -5892,11 +5892,10 @@ div.btb_print {
 .front_bloc.hzm_travel_bloc.ticket {
     border: 2px dashed #161515;
     padding-bottom: 25px;
-    min-width: 96% !important;
-    margin-right: 2% !important;
-    margin-left: 2% !important;
+    min-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
-
 
 
 .front_bloc.hzm_travel_bloc.ticket.status_confirmed {
@@ -6531,6 +6530,12 @@ tr.altitem.hzm_row_to_regenerate {
     border-left: 1px solid #c0c0c024;
     float: right;
 }
+
+.booker_container.ticket {
+    margin: 0 0 23px 0 !important;
+    width: 100%;
+}
+
 
 .booker_bg {
     width: 100%;

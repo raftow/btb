@@ -25,7 +25,7 @@ $nb_paymodes = count($paymodeList);
                 ?>
 
                         <div id='part_amount_to_pay' class='amount_to_pay amount_part' alt='<?php echo $amount_part ?>'>
-                                أدفع الآن <?php echo $amount_part ?> ريال فقط والباقي يوم الرحلة كاش
+                                أدفع الآن <?php echo $amount_part ?> ريال فقط والباقي يوم الرحلة
                         </div>
                 <?php
                 }

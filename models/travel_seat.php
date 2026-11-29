@@ -34,6 +34,11 @@ class TravelSeat extends BtbObject
     }
 
 
+    /**
+     * @param string $wanted_seat_type
+     * @param int $nb_seats
+     * @param TravelBus $travelBusObj
+     */
     public function getTypeSeat($wanted_seat_type, $nb_seats, $travelObj = null, $travelBusObj = null)
     {
         // if there's booking put the type of travelers of this booking
@@ -46,6 +51,10 @@ class TravelSeat extends BtbObject
         //    @todo after experience with reality conclude other policies
         // 3. state of bus filling (limit rows filled for this wanted seat type)
         // 
+
+        /**
+         * @var TravelBus $travelBusObj
+         */
 
         if (!$travelBusObj) $travelBusObj = $this->het("tbus");
         if (!$travelBusObj) throw new RuntimeException("travel seat [$this->id] with no travel bus defined, btb integrity error");
@@ -204,14 +213,14 @@ class TravelSeat extends BtbObject
         return true;
     }
 
-    public function estBookedForOthers($booking_id)
+    public function estBookedForOthers(int $booking_id)
     {
-        return ($this->estBooked() and ($this->getVal("booking_id") != $booking_id));
+        return ($this->estBooked() and ($this->getVal("booking_id") > 0) and ($this->getVal("booking_id") != $booking_id));
     }
 
-    public function estBookedForMe($booking_id)
+    public function estBookedForMe(int $booking_id)
     {
-        return ($this->estBooked() and ($this->getVal("booking_id") == $booking_id));
+        return ($this->estBooked() and $booking_id and ($this->getVal("booking_id") == $booking_id));
     }
 
     public function cancelMyBooking($lang = "ar", $return_status = false)

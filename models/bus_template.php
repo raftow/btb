@@ -390,8 +390,34 @@ class BusTemplate extends BtbObject
                 $bus_type = "bus",
                 $seat_ready = "not-ready",
                 $seat_edit_link = "",
-                $seat_title_help_advanced = ""
+                $seat_title_help_advanced = "",
+                $travel_seat_id = 0
         ) {
+                /* if ($seat_num == "L1") die("rafik debugging BusTemplate::getSeatHtml(<br>\n
+                $seat_num = seat_num,<br>\n
+                $type = type,<br>\n
+                $who = who,<br>\n
+                $price = price,<br>\n
+                $curr = curr,<br>\n
+                $left = left,<br>\n
+                $top = top,<br>\n
+                $wd = wd,<br>\n
+                $hg = hg,<br>\n
+                $lhg = lhg,<br>\n
+                $is_booking = is_booking,<br>\n
+                $booked_by_others = booked_by_others,<br>\n
+                $confirmed = confirmed,<br>\n
+                $can_edit = can_edit,<br>\n
+                $display_seat_num = display_seat_num,<br>\n
+                $bus_num = bus_num,<br>\n
+                $rotate_transform = rotate_transform,<br>\n
+                $wanted_type = wanted_type,<br>\n
+                $bus_type = bus_type,<br>\n
+                $seat_ready = seat_ready,<br>\n
+                $seat_edit_link = seat_edit_link,<br>\n
+                $seat_title_help_advanced = seat_title_help_advanced,<br>\n
+                $travel_seat_id = travel_seat_id<br>\n
+        )");*/
                 $seat_num_l = "b" . $bus_num . "_" . strtolower($seat_num);
                 $seat_val = 0;
                 if ((!$booked_by_others) and $is_booking) $seat_val = 1;
@@ -445,8 +471,13 @@ class BusTemplate extends BtbObject
 
                 $seat_title_help .= $seat_title_help_advanced;
 
-                return array($legend_seat_class_show, "<span id='$seat_num_l' alt='$bus_num' class='$hzm_available_seat bus_seat $bus_type seat_$type $seat_ready seat_rotate_$rotate_transform' title='$seat_title_help' style='left: ${left}px; top: ${top}px; width: ${wd}px; height: ${hg}px; line-height: ${lhg}px;'>$seat_num_display
-                                                        </span><input type='hidden' name='seat_val_$seat_num_l'  id='seat_val_$seat_num_l' value='$seat_val' />");
+                // !!!!!!!!!!! IMPORTANT !!!!!!!!!!!!!
+                // keep property alt below in span of seat unchanged to keep working booking
+                // process
+                $seat_span_html = "<span id='$seat_num_l' tech='bnum:$bus_num tsid:$travel_seat_id' alt='$bus_num' class='$hzm_available_seat bus_seat $bus_type seat_$type $seat_ready seat_rotate_$rotate_transform' title='$seat_title_help' style='left: ${left}px; top: ${top}px; width: ${wd}px; height: ${hg}px; line-height: ${lhg}px;'>$seat_num_display
+                                                        </span><input type='hidden' name='seat_val_$seat_num_l'  id='seat_val_$seat_num_l' value='$seat_val' />";
+                // !!!!!!!!!!! IMPORTANT !!!!!!!!!!!!!
+                return array($legend_seat_class_show, $seat_span_html);
         }
 
         public function busTypeCode()

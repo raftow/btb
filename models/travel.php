@@ -450,8 +450,9 @@ class Travel extends BtbObject
                 return $this->relTravelBusList()->resetWhere("opened='Y'")->orderBy("bus_num asc")->limit($limit)->getList();
         }
 
-        public function getBusSeatsSelector(int $limit, int $travelers, int $booking_id = 0, Booking $bookingObj = null)
+        public function getBusSeatsSelector(int $limit, int $travelers, Booking $bookingObj = null)
         {
+                $booking_id = $bookingObj ? $bookingObj->id : 0;
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 $html_bus_list = "";
                 $html_bus_div_list = "";

@@ -1,14 +1,14 @@
 <?php
 
-$role_info[336] = array(
+	$role_info[336] = array (
   'code' => 'goal-template-manage',
-  'name' =>
-  array(
+  'name' => 
+  array (
     'ar' => 'النماذج',
     'en' => 'arole.336',
   ),
-  'menu' =>
-  array(
+  'menu' => 
+  array (
     'need_admin' => false,
     'id' => '336',
     'menu_name_ar' => 'النماذج',
@@ -17,14 +17,18 @@ $role_info[336] = array(
     'css' => 'info',
     'icon' => ' icon-336',
     'showme' => true,
-    'items' =>
-    array(
+    'items' => 
+    array (
+      103999 => '999',
+      104004 => '999',
+      104067 => '999',
+      104069 => '999',
       104706 => '999',
       104652 => '999',
       104700 => '999',
     ),
-    'otherbfs' =>
-    array(
+    'otherbfs' => 
+    array (
       104647 => '999',
       104648 => '999',
       104649 => '999',
@@ -59,8 +63,9 @@ $role_info[336] = array(
       104027 => '999',
       104028 => '999',
     ),
-    'sub-folders' =>
-    array(),
+    'sub-folders' => 
+    array (
+    ),
   ),
 );
-include "previleges_btb_role336_special.php";
+	include "previleges_btb_role336_special.php";

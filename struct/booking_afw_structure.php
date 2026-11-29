@@ -10,11 +10,11 @@ class BtbBookingAfwStructure
 			$obj->DISPLAY_FIELD = "";
 
 			// $obj->ENABLE_DISPLAY_MODE_IN_QEDIT=true;
-			$obj->ORDER_BY_FIELDS = "travel_id, idn_type_id, idn, mobile, traveler_type_id";
+			$obj->ORDER_BY_FIELDS = "travel_id, crm_customer_id, traveler_type_id";
 
 
 
-			$obj->UNIQUE_KEY = array('travel_id', 'idn_type_id', 'idn', 'mobile', 'traveler_type_id');
+			$obj->UNIQUE_KEY = array('travel_id', 'crm_customer_id', 'traveler_type_id');
 			$obj->editByStep = true;
 			$obj->editNbSteps = 12;
 			$obj->showQeditErrors = true;
@@ -204,8 +204,8 @@ class BtbBookingAfwStructure
 		'mobile' => array(
 			'STEP' => 1,
 			'FGROUP' => 'customer_data',
-			'SEARCH' => false,
-			'QSEARCH' => false,
+			'SEARCH' => true,
+			'QSEARCH' => true,
 			'SHOW' => true,
 			'RETRIEVE' => true,
 			'EDIT' => true,
@@ -245,6 +245,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'DEFAUT' => 1,
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
@@ -356,8 +357,8 @@ class BtbBookingAfwStructure
 
 		'full_name' => array(
 			'STEP' => 2,
-			'SEARCH' => false,
-			'QSEARCH' => false,
+			'SEARCH' => true,
+			'QSEARCH' => true,
 			'SHOW' => true,
 			'RETRIEVE' => true,
 			'EDIT' => true,
@@ -512,8 +513,8 @@ class BtbBookingAfwStructure
 		'traveler_type_id' => array(
 			'STEP' => 3,
 			'FGROUP' => 'ptravelers',
-			'SEARCH' => false,
-			'QSEARCH' => false,
+			'SEARCH' => true,
+			'QSEARCH' => true,
 			'SHOW' => true,
 			'RETRIEVE' => false,
 			'EDIT' => true,
@@ -1553,6 +1554,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -1729,6 +1731,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -1905,6 +1908,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -2081,6 +2085,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -2257,6 +2262,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -2433,6 +2439,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -2609,6 +2616,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -2785,6 +2793,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -2961,6 +2970,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -3136,6 +3146,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
@@ -3312,6 +3323,7 @@ class BtbBookingAfwStructure
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
+			'FUNCTION_COL_NAME' => 'gender_id',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,

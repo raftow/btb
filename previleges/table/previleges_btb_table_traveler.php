@@ -4,23 +4,23 @@
   'id' => '14020',
   'display' => 
   array (
-    'id' => -1,
+    'id' => '104763',
   ),
   'search' => 
   array (
-    'id' => -1,
+    'id' => '104764',
   ),
   'qsearch' => 
   array (
-    'id' => -1,
+    'id' => '104766',
   ),
   'edit' => 
   array (
-    'id' => -1,
+    'id' => '104761',
   ),
   'qedit' => 
   array (
-    'id' => -1,
+    'id' => '104765',
   ),
   'crossed' => 
   array (
@@ -40,7 +40,7 @@
   ),
   'delete' => 
   array (
-    'id' => -1,
+    'id' => '104762',
   ),
 );
 

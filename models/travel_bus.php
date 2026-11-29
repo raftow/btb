@@ -1021,6 +1021,9 @@ class TravelBus extends BtbObject
                                         $attribute_width  = "${lowerCol}_width";
 
                                         if ($btr->attributeIsApplicable($attribute_length)) {
+                                                /**
+                                                 * @var TravelSeat $tsObj;
+                                                 */
                                                 $tsObj = $seatsByCodeArr[$seat_code]; //TravelSeat::loadByMainIndex($travel_bus_id, $seat_code, $create_obj_if_not_found=false);
                                                 if ($tsObj) {
                                                         $type = $tsObj->getTypeSeat($wanted_seat_type, $nb_seats, $travelObj, $this);
@@ -1043,9 +1046,9 @@ class TravelBus extends BtbObject
                                                                 $wd = intval($attribute_length_val) * ($sw + $iw) - $iw;
                                                                 $hg = intval($attribute_width_val) * ($sh + $ih) - $ih;
                                                                 $lhg = $sh;
-                                                                $seat_is_booking = (in_array($seat_code, $booking_seats_bus_arr) or $tsObj->estBookedForMe($booking_id));
+                                                                $seat_is_booking_for_me = (in_array($seat_code, $booking_seats_bus_arr) or $tsObj->estBookedForMe($booking_id));
 
-                                                                $show_seat = (($sw >= 32) and ($sh >= 32) and (!$tsObj->sureIs("booked")) and (!$seat_is_booking));
+                                                                $show_seat = (($sw >= 32) and ($sh >= 32) and (!$tsObj->sureIs("booked")) and (!$seat_is_booking_for_me));
                                                                 /*
                                                 if($tsObj->sureIs("booked") and $tsObj->estBookedForOthers($booking_id))
                                                 {
@@ -1083,7 +1086,7 @@ class TravelBus extends BtbObject
                                                                                         $wd2,
                                                                                         $hg2,
                                                                                         $lhg2,
-                                                                                        $seat_is_booking,
+                                                                                        $seat_is_booking_for_me,
                                                                                         $tsObj->estBookedForOthers($booking_id),
                                                                                         $tsObj->estConfirmed(),
                                                                                         $can_edit,
@@ -1094,7 +1097,8 @@ class TravelBus extends BtbObject
                                                                                         $bus_type = "bus",
                                                                                         $seat_ready,
                                                                                         $seat_edit_link,
-                                                                                        $top_help . " > " . $left_help . " > " . $vertical_turn_help
+                                                                                        $top_help . " > " . $left_help . " > " . $vertical_turn_help,
+                                                                                        $tsObj->id
                                                                                 );
                                                                 } else {
                                                                         list($legend_seat_class_show, $seats_html_arr[$row][$col]) =
@@ -1109,7 +1113,7 @@ class TravelBus extends BtbObject
                                                                                         $wd,
                                                                                         $hg,
                                                                                         $lhg,
-                                                                                        $seat_is_booking,
+                                                                                        $seat_is_booking_for_me,
                                                                                         $tsObj->estBookedForOthers($booking_id),
                                                                                         $tsObj->estConfirmed(),
                                                                                         $can_edit,
@@ -1120,7 +1124,8 @@ class TravelBus extends BtbObject
                                                                                         $bus_type = "bus",
                                                                                         $seat_ready,
                                                                                         $seat_edit_link,
-                                                                                        $top_help . " > " . $left_help . " > " . $vertical_turn_help
+                                                                                        $top_help . " > " . $left_help . " > " . $vertical_turn_help,
+                                                                                        $tsObj->id
                                                                                 );
                                                                 }
                                                                 $legend_seat_class_show_arr[$legend_seat_class_show] = true;
@@ -1260,7 +1265,7 @@ class TravelBus extends BtbObject
                 $driver_seat_width = 45,
         ) {
                 // rafik-dbg position of seats for vertical align
-                $vertical_turn = array('sens' => "inv-watch", 'translate_x' => -10, 'translate_y' => 500); // null;//
+                $vertical_turn = array('sens' => "inv-watch", 'translate_x' => -10, 'translate_y' => 450); // null;//
                 $bus_num = $this->getVal("bus_num");
                 return $this->calcBusDiv(
                         $what,
@@ -1779,6 +1784,24 @@ class TravelBus extends BtbObject
                 if ($traveler_id) $tsObj->select("traveler_id", $traveler_id);
 
                 return $tsObj->loadMany();
+        }
+
+
+
+
+        public function countSeatsCanBeForMe(int $booking_id, $traveler_id = 0)
+        {
+                $travel_bus_id = $this->getId();
+
+                $file_dir_name = dirname(__FILE__);
+
+
+                $tsObj = new TravelSeat();
+                $tsObj->select("travel_bus_id", $travel_bus_id);
+                $tsObj->where("booking_id in ($booking_id, 0)");
+                if ($traveler_id) $tsObj->select("traveler_id", $traveler_id);
+
+                return $tsObj->count();
         }
 
         public function countSeatsBookedForMe(int $booking_id, $traveler_id = 0)
@@ -2374,11 +2397,12 @@ class TravelBus extends BtbObject
                 return $this->effctive_seats_types;
         }
 
-        public function seatTypeOfRow($row)
+        public function seatTypeOfRow(int $row)
         {
                 $seats_free = 0;
                 $seat_type = "all";
-
+                /* called too much times and contain SQL so the seats category filling 
+                   need to be reviewed and implemented with very simple logic 
                 if (!$this->all_cols) {
                         $bus = $this->het("bus_id");
                         if (!$bus)  throw new RuntimeException("bus not defined for this travel bus : $this->id !!!");
@@ -2400,11 +2424,13 @@ class TravelBus extends BtbObject
                                 $seats_free++;
                         }
                 }
+                return array("type" => $seat_type, "nb_free" => $seats_free);        
+                */
 
-                return array("type" => $seat_type, "nb_free" => $seats_free);
+                return array("type" => $seat_type, "nb_free" => 4);
         }
 
-        public function applySeatsFillingPolicy($travelObj, $wanted_seat_type, $nb_seats)
+        public function applySeatsFillingPolicy(Travel $travelObj, string $wanted_seat_type, int $nb_seats)
         {
                 if ($this->rows_policy[$wanted_seat_type]) return $this->rows_policy[$wanted_seat_type];
                 // $bus = $this->het("bus_id");
@@ -2438,7 +2464,7 @@ class TravelBus extends BtbObject
                 return $this->rows_policy[$wanted_seat_type];
         }
 
-        public static function inverseSeatType($wanted_seat_type)
+        public static function inverseSeatType(string $wanted_seat_type)
         {
                 if ($wanted_seat_type == "family") return "men";
                 else return "family";

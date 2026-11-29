@@ -11,19 +11,10 @@ if ($objme) {
         $direct_page = "work.php";
         $direct_page_path = dirname(__FILE__);
         CmsMainPage::echoDirectPage($MODULE, $direct_page, $direct_page_path);
-} elseif ($customerMe)  // يدخل كعميل
-{
+} else {
         $controllerName = "content";
         //$methodName = "home";
         $methodName = "home2";
 
         include(dirname(__FILE__) . "/../btb/i.php");
-} else {
-        if (AfwSession::wasUser()) {
-                include(dirname(__FILE__) . "/../btb/login.php");
-        } else {
-                include(dirname(__FILE__) . "/../btb/customer_login.php");
-        }
 }
-
-// comment

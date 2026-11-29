@@ -9,32 +9,32 @@
                         <div class="search-comp-text data-show-desktop">
                                 <div class="col"><h5>
                                                 <i class="material-icons">pin_drop</i>سفر من</h5>
-                                        <p><?php echo $departure_city_name ?>
+                                        <p>< ?p hp echo $departure_city_name ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5>
                                                 <i class="material-icons">pin_drop</i>لغرض</h5>
-                                        <p><?php echo $travel_description ?>
+                                        <p>< ?p hp echo $travel_description ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5>
                                                 <i class="material-icons">date_range</i>تاريخ السفر</h5>
-                                        <p><?php echo $departure_full_date ?>
+                                        <p>< ?p hp echo $departure_full_date ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5>
                                                 <i class="material-icons">date_range</i> تاريخ العودة</h5>
-                                        <p><?php echo $return_full_date ?>
+                                        <p>< ?p hp echo $return_full_date ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5>
                                                 <i class="material-icons">people</i>عدد المسافرين</h5>
-                                        <p><?php echo $nb_travelers ?>
+                                        <p>< ?p hp echo $nb_travelers ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5>
                                                 <i class="material-icons">hotel</i>عدد الأسرة</h5>
-                                        <p><?php echo $nb_beds ?>
+                                        <p>< ?p hp echo $nb_beds ?>
                                         </p>
                                 </div>
                                 <button class="openSearch">
@@ -43,19 +43,19 @@
                         </div>
                         <div class="search-comp-text data-show-mob">
                                 <div class="col"><h5>تاريخ السفر</h5>
-                                        <p><?php echo $departure_full_date ?>
+                                        <p>< ?p hp echo $departure_full_date ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5> تاريخ العودة</h5>
-                                        <p><?php echo $arrival_full_date ?>
+                                        <p>< ?p hp echo $arrival_full_date ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5>عدد المسافرين</h5>
-                                        <p><?php echo $nb_travelers ?>
+                                        <p>< ?p hp echo $nb_travelers ?>
                                         </p>
                                 </div>
                                 <div class="col"><h5>عدد الأسرة</h5>
-                                        <p><?php echo $nb_beds ?>
+                                        <p>< ?p hp echo $nb_beds ?>
                                         </p>
                                 </div>
                                 <button class="col openSearch">
@@ -75,7 +75,7 @@
                                                                 <label>
                                                                         <i class="material-icons">pin_drop</i> سفر من
                                                                 </label>
-                                                                <?php echo AfwInputHelper::picture_dropdown($cityList, "departure_city_id", $selected = array($departure_city_id), "departure_city_id", false, 200); ?> 
+                                                                < ?p hp echo AfwInputHelper::picture_dropdown($cityList, "departure_city_id", $selected = array($departure_city_id), "departure_city_id", false, 200); ?> 
                                                         </div>
                                                 </div>
                                                 <div class="col big">
@@ -83,7 +83,7 @@
                                                                 <label>
                                                                         <i class="material-icons">pin_drop</i>لغرض
                                                                 </label>
-                                                                <?php
+                                                                < ?p hp
                                                                 $cityBoth = array();
                                                                 // "مكة المكرمة"
                                                                 $cityBoth[Travel::$CITY_MAKKA] = "العمرة";
@@ -104,7 +104,7 @@
                                                                         <label>
                                                                                 <i class="material-icons">date_range</i> تاريخ السفر
                                                                         </label>
-                                                                        <input type="text" id="departure_date" name="departure_date" value="<?= AfwDateHelper::inputFormatHijriDate($departure_date) ?>" autocomplete="off">
+                                                                        <input type="text" id="departure_date" name="departure_date" value="< ?p hp echo AfwDateHelper::inputFormatHijriDate($departure_date) ?>" autocomplete="off">
                                                                         <script type="text/javascript">
                                                                                 $('#departure_date').calendarsPicker({calendar: $.calendars.instance('UmmAlQura')});
                                                                         </script>
@@ -117,11 +117,11 @@
                                                                                         <label>
                                                                                                 <i class="material-icons">date_range</i>  تاريخ العودة
                                                                                         </label>
-                                                                                        <input type="text" id="return_date" name="return_date"  value="<?= AfwDateHelper::inputFormatHijriDate($return_date) ?>" autocomplete="off">
+                                                                                        <input type="text" id="return_date" name="return_date"  value="< ?p hp echo AfwDateHelper::inputFormatHijriDate($return_date) ?>" autocomplete="off">
                                                                                         <script type="text/javascript">
                                                                                                 $('#return_date').calendarsPicker({calendar: $.calendars.instance('UmmAlQura')});
                                                                                         </script>
-                                                                                        <?php if (!$return_mandatory) { ?><i class="material-icons closeReturnDate closeBtn">close</i><?php } ?>
+                                                                                        < ?p hp if (!$return_mandatory) { ?><i class="material-icons closeReturnDate closeBtn">close</i>< ?p hp } ?>
                                                                                 </div>
                                                                         </div>
                                                                 </div>
@@ -136,9 +136,9 @@
                                                                         <button type="button" class="nb_travelers_inc_btn" id="nb_travelers_inc_btn">
                                                                                 <i class="material-icons">add</i>
                                                                         </button>
-                                                                        <span name="span_nb_travelers" id="span_nb_travelers"><?php echo $nb_travelers ?>
+                                                                        <span name="span_nb_travelers" id="span_nb_travelers">< ?p hp echo $nb_travelers ?>
                                                                         </span>
-                                                                        <input type="hidden" name="nb_travelers" id="nb_travelers" value="<?php echo $nb_travelers ?>">
+                                                                        <input type="hidden" name="nb_travelers" id="nb_travelers" value="< ?p hp echo $nb_travelers ?>">
                                                                         <button type="button" class="nb_travelers_dec_btn" id="nb_travelers_dec_btn">
                                                                                 <i class="material-icons">remove</i>
                                                                         </button>
@@ -154,9 +154,9 @@
                                                                         <button type="button" class="nb_beds_inc_btn" id="nb_beds_inc_btn">
                                                                                 <i class="material-icons">add</i>
                                                                         </button>
-                                                                        <span name="span_nb_beds" id="span_nb_beds"><?php echo $nb_travelers ?>
+                                                                        <span name="span_nb_beds" id="span_nb_beds">< ?p hp echo $nb_travelers ?>
                                                                         </span>
-                                                                        <input type="hidden" name="nb_beds" id="nb_beds" value="<?php echo $nb_beds ?>">
+                                                                        <input type="hidden" name="nb_beds" id="nb_beds" value="< ?p hp echo $nb_beds ?>">
                                                                         <button type="button" class="nb_beds_dec_btn" id="nb_beds_dec_btn">
                                                                                 <i class="material-icons">remove</i>
                                                                         </button>
@@ -165,7 +165,7 @@
                                                 </div>
 
                                         </div>
-                                        <input type="hidden" name="omsakan" id="omsakan" value="<?php echo $omsakan ?>">
+                                        <input type="hidden" name="omsakan" id="omsakan" value="< ?p hp echo $omsakan ?>">
                                         <input type="submit" class="btn" value="بحث">
                                         <i class="material-icons closeBtn closeSearchForm">close</i>
                                         </form>
@@ -205,7 +205,7 @@
 
                                                 </ul>
                                                 <ul class="list-filter-sec">
-                                                        <li><h4>مغادرة <?php echo $departure_city_name ?></h4>
+                                                        <li><h4>مغادرة < ?p hp echo $departure_city_name ?></h4>
                                                         </li>
                                                         <li>
                                                                 <input type="checkbox" class="filled-in going-morning" id="going_morning">
@@ -219,7 +219,7 @@
                                                         </li>
                                                 </ul>
                                                 <ul class="list-filter-sec">
-                                                        <li><h4>مغادرة <?php echo $arrival_city_name ?></h4>
+                                                        <li><h4>مغادرة < ?p hp echo $arrival_city_name ?></h4>
                                                         </li>
                                                         <li>
                                                                 <input type="checkbox" class="filled-in return-morning" id="returning_morning">
@@ -252,22 +252,22 @@
                         <div class="list-component">
                                 <div class="list-component-con">
                                         <div class="list-head">
-                                                <h4><span><?= $trip01_title ?></span> <?php echo $departure_city_name ?> </h4>
+                                                <h4><span>< ?p hp echo $trip01_title ?></span> < ?p hp echo $departure_city_name ?> </h4>
                                                 <div>
                                                         <i class="fas fa-bus"></i>
                                                         <i class="fas fa-long-arrow-alt-left"></i>
                                                 </div>
-                                                <h4><span><?= $trip12_title ?></span> <?php echo $arrival_city1_name ?> </h4>
-                                                <?php if ($arrival_city2_name) { ?>
+                                                <h4><span>< ?p hp echo $trip12_title ?></span> < ?p hp echo $arrival_city1_name ?> </h4>
+                                                < ?p hp if ($arrival_city2_name) { ?>
                                                 <div>
                                                         <i class="fas fa-bus"></i>
                                                         <i class="fas fa-long-arrow-alt-left"></i>
                                                 </div>
-                                                <h4><span><?= $trip23_title ?></span> <?php echo $arrival_city2_name ?> </h4>
-                                                <?php } ?>
+                                                <h4><span>< ?p hp echo $trip23_title ?></span> < ?p hp echo $arrival_city2_name ?> </h4>
+                                                < ?p hp } ?>
                                         </div>
                                         
-                                        <div class="trip-date"><?php echo $departure_full_date . " ($period يوم)"; //. " ت=" . $departure_date . " ع=".count($travelFoundList)
+                                        <div class="trip-date">< ?p hp echo $departure_full_date . " ($period يوم)"; //. " ت=" . $departure_date . " ع=".count($travelFoundList)
                                                                 ?></div>
                                         <div class="list-calendar">
                                                 <div class="list-calendar-con">
@@ -275,11 +275,11 @@
                                                                 <i class="material-icons">keyboard_arrow_right</i>
                                                         </span>
                                                         <div class="calnder-content">
-                                                                <span class="crit_date goto_other_date" xdata="<?php echo $departure_prev_offset ?>"><?php echo $departure_prev_full_date ?>
+                                                                <span class="crit_date goto_other_date" xdata="< ?p hp echo $departure_prev_offset ?>">< ?p hp echo $departure_prev_full_date ?>
                                                                 </span>
-                                                                <span class="crit_date active"><?php echo $departure_full_date ?>
+                                                                <span class="crit_date active">< ?p hp echo $departure_full_date ?>
                                                                 </span>
-                                                                <span class="crit_date goto_other_date" xdata="<?php echo $departure_next_offset ?>"><?php echo $departure_next_full_date ?>
+                                                                <span class="crit_date goto_other_date" xdata="< ?p hp echo $departure_next_offset ?>">< ?p hp echo $departure_next_full_date ?>
                                                                 </span>
                                                         </div>
                                                         <span class="calnder-arrow">
@@ -287,7 +287,7 @@
                                                         </span>
                                                 </div>
                                         </div>
-                        <?php
+                        < ?p hp
                         if (count($travelFoundList) > 0) {
                         ?>        
 
@@ -408,31 +408,31 @@
                                                         </div>
                                                 </div>
                                         </div>
-                        <?php
+                        < ?p hp
                         } else {
 
                                 if ($foundProgramsListCount > 0) {
                         ?>
-                        <div class='booking_warning'>        يوجد <?php echo $foundProgramsListCount ?> برنامج تحت الإعداد موافق للمعايير المطلوبة ولكن لا يوجد رحلات مفتوحة حاليا</div>
-                        <?php
+                        <div class='booking_warning'>        يوجد < ?p hp echo $foundProgramsListCount ?> برنامج تحت الإعداد موافق للمعايير المطلوبة ولكن لا يوجد رحلات مفتوحة حاليا</div>
+                        < ?p hp
                                 }
 
                                 if ($foundBiggerProgramsListCount > 0) {
                         ?>
-                        <div class='booking_warning'>نود إعلامك عميلنا العزيز بتوفر برنامج قريب من المطلوبة ولكنه يميتد إلى <?php echo $bigger_period ?> يوم وليس <?php echo $period ?> يوم</div>
-                        <?php
+                        <div class='booking_warning'>نود إعلامك عميلنا العزيز بتوفر برنامج قريب من المطلوبة ولكنه يميتد إلى < ?p hp echo $bigger_period ?> يوم وليس < ?p hp echo $period ?> يوم</div>
+                        < ?p hp
                                 }
 
                                 if ($foundSmallerProgramsListCount > 0) {
                         ?>
-                        <div class='booking_warning'>أو إن شئت عميلنا العزيز هنالك برنامج <?php echo $smaller_period ?> يوم وليس <?php echo $period ?> يوم</div>
-                        <?php
+                        <div class='booking_warning'>أو إن شئت عميلنا العزيز هنالك برنامج < ?p hp echo $smaller_period ?> يوم وليس < ?p hp echo $period ?> يوم</div>
+                        < ?p hp
                                 }
 
                                 if (!$allCount) {
                         ?>
                         <div class='booking_warning'>        لا يوجد عند عملائنا حاليا برامج تطابق هذه المعايير، نتشرف بزيارتكم لنا لاحقا</div>
-                        <?php
+                        < ?p hp
                                 }
                         }
                         ?>
