@@ -1002,12 +1002,6 @@ class TravelTemplate extends BtbObject
         }
     }
 
-    public function containResidence()
-    {
-        return $this->sureIs("full_residence");
-    }
-
-
     public function calcPriceOf($room_size, $week_period_enum, $period_type_enum, $yperiod_id, $round_base = 1)
     {
         if (!$this->containResidence()) return 0.0;

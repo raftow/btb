@@ -514,10 +514,7 @@ class Travel extends BtbObject
                 return $html;
         }
 
-        public function containResidence()
-        {
-                return $this->sureIs("full_residence");
-        }
+
 
         public function approveAllBrothersBusesPrices($busParentId, $total_price, $seat_price)
         {
@@ -2557,6 +2554,18 @@ class Travel extends BtbObject
                 // $travel_description = "الزيارة إلى الحرم النبوي ثم العمرة ";
                 if (($this->getVal("city1_id") == Travel::$CITY_MADINA) and ($this->getVal("city2_id") == Travel::$CITY_MAKKA)) return "ثم عمرة إلى ";
                 return "ثم إلى";
+        }
+
+        public function calcTravel_title($what = 'value', $lang = 'ar')
+        {
+                $data = [];
+                $data[] = $this->printAttribute("depart_city_id", $lang);
+                $data[] = $this->printAttribute("city1_id", $lang);
+                if ($this->getVal("city2_id")) {
+                        $data[] = $this->printAttribute("city2_id", $lang);
+                }
+
+                return implode(" - ", $data);
         }
 
         public function calcCity2_disabled_s()

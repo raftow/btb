@@ -1860,7 +1860,7 @@ class TravelBus extends BtbObject
                 return $nb_rows;
         }
 
-        public function bookSeatForMe($seat_code, $booking_id, $traveler_id, $lang = "ar")
+        public function bookSeatForMe(string $seat_code, int $booking_id, int $traveler_id, $lang = "ar")
         {
                 if (!$booking_id)  return array('STATUS' => 'BOOKING_ID_NOT_DEFINED', 'MESSAGE' => "strange error booking id not defined how to book seat for you ?");
 
@@ -2309,21 +2309,21 @@ class TravelBus extends BtbObject
                 return [true, ''];
         }
 
-        public  function applySeatsBooking($booking_id, $seats_bus, $busNum, $travelersList = array())
+        public  function applySeatsBooking(int $booking_id, string $seats_bus_selected, $busNum, $travelersList = array())
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 $currentSeatsList = $this->getMyCurrentSeats($booking_id);
-                $currentSeatsArr = array();
+                $toCancelBookingSeatsArr = array();
                 $currentSeatsTravelerArr = array();
                 // note !!! : we put them all to cancel after we unset what we should keep
                 foreach ($currentSeatsList as $currentSeatsItem) {
                         $toCancelBookingSeatsArr[$busNum][$currentSeatsItem->getVal("seat_code")] = $currentSeatsItem;
-                        $currentSeatsTravelerArr[$busNum][$currentSeatsItem->getVal("seat_code")] = array('booked' => true, 'traveler_id' => $currentSeatsItem->getVal("traveler_id"));
+                        $currentSeatsTravelerArr[$busNum][$currentSeatsItem->getVal("seat_code")] = array('booked' => true, 'traveler_id' => $currentSeatsItem->getVal("traveler_id"), 'booking_id' => $currentSeatsItem->getVal("booking_id"));
                 }
 
 
-                $seats_bus = trim($seats_bus, "-");
-                $seats_bus_arr = explode("-", $seats_bus);
+                $seats_bus_selected = trim($seats_bus_selected, "-");
+                $seats_bus_arr = explode("-", $seats_bus_selected);
                 $seats_booking_results_arr = array();
 
                 $traveller_num = 0;
@@ -2371,8 +2371,8 @@ class TravelBus extends BtbObject
                 }
                 //throw new AfwRuntimeException(var_export($toCancelBookingSeatsArr,true));
                 foreach ($toCancelBookingSeatsArr[$busNum] as $toCancelBookingSeatsItem) {
-                        $canceled = $toCancelBookingSeatsItem->cancelMyBooking($lang, true);
-                        //throw new AfwRuntimeException("[$canceled] = $toCancelBookingSeatsItem -> cancelMyBooking($lang,true)");
+                        $canceled = $toCancelBookingSeatsItem->cancelMyBooking($booking_id, $lang, true);
+                        //throw new AfwRuntimeException("[$canceled] = $toCancelBookingSeatsItem -> cancel My Booking($lang, $booking_id, true)");
                         $seat_code = $toCancelBookingSeatsItem->getVal("seat_code");
                         if ($canceled) $information .= "تم إلغاء حجز المقعد " . $seat_code . "<br>\n";
                 }
@@ -2430,7 +2430,20 @@ class TravelBus extends BtbObject
                 return array("type" => $seat_type, "nb_free" => 4);
         }
 
-        public function applySeatsFillingPolicy(Travel $travelObj, string $wanted_seat_type, int $nb_seats)
+        public static function defaultSeatsFillingPolicy()
+        {
+                $seats_policy = AfwSession::config("default-seats-filling-policy", "propagation");
+
+                return [];
+        }
+
+        public function applySeatsFillingPolicy()
+        {
+                $seats_policy = $this->getVal("seats_policy");
+                return [];
+        }
+        /* This old way is complex and processor consuming we will do more simple 
+        public function applySeatsFillingPolicy2(Travel $travelObj, string $wanted_seat_type, int $nb_seats)
         {
                 if ($this->rows_policy[$wanted_seat_type]) return $this->rows_policy[$wanted_seat_type];
                 // $bus = $this->het("bus_id");
@@ -2462,7 +2475,7 @@ class TravelBus extends BtbObject
                 // throw new AfwRuntimeException("seats-policy-debugg : seats_to_found=$seats_to_found, (start_row=$start_row, end_row=$end_row, sens=$sens) this->rows_policy=".var_export($this->rows_policy,true));
 
                 return $this->rows_policy[$wanted_seat_type];
-        }
+        }*/
 
         public static function inverseSeatType(string $wanted_seat_type)
         {

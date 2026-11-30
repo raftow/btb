@@ -442,8 +442,8 @@ class Booking extends BtbObject
                 if ($attribute == "nb_beds") return $this->containResidence();
                 if ($attribute == "confirmed") return $this->estPaid();
                 if ($attribute == "bus_to_hotel") return ($this->containResidence() and ($this->nb_beds > 0));
-                if ($attribute == "bus_select_comment") return $this->containResidence();
-                if ($attribute == "travel_bus1_id") return $this->containResidence();
+                // no sens : if ($attribute == "bus_select_comment") return $this->containResidence();
+                // no sens : if ($attribute == "travel_bu s1_id") return $this->containResidence();
 
 
                 for ($i = 1; $i <= 3; $i++) {
@@ -952,10 +952,40 @@ class Booking extends BtbObject
                         }
                 }
 
-                if (($fields_updated["travel_bus1_id"] or $fields_updated["travel_bus2_id"] or $fields_updated["travel_bus2_id"])) {
-                        $this->cancelMyOldSeatsBooked();
-                        $this->set("status_date", date("Y-m-d H:i:s"));
+                if ($fields_updated["travel_bus1_id"]) {
+                        $old_travel_bus1_id = $fields_updated["travel_bus1_id"];
+                        if (is_integer($old_travel_bus1_id) and ($old_travel_bus1_id > 0)) {
+                                // check if I have already seats booked in this bus throw error
+                                if ($this->iHaveSeatsBookedIn($old_travel_bus1_id)) {
+                                        throw new AfwRuntimeException("Why change the travel bus 1 when I have seats booked inside");
+                                }
+                        }
                 }
+
+                if ($fields_updated["travel_bus2_id"]) {
+                        $old_travel_bus2_id = $fields_updated["travel_bus2_id"];
+                        if (is_integer($old_travel_bus2_id) and ($old_travel_bus2_id > 0)) {
+                                // check if I have already seats booked in this bus throw error
+                                if ($this->iHaveSeatsBookedIn($old_travel_bus2_id)) {
+                                        throw new AfwRuntimeException("Why change the travel bus 2 when I have seats booked inside");
+                                }
+                        }
+                }
+
+                if ($fields_updated["travel_bus3_id"]) {
+                        $old_travel_bus3_id = $fields_updated["travel_bus3_id"];
+                        if (is_integer($old_travel_bus3_id) and ($old_travel_bus3_id > 0)) {
+                                // check if I have already seats booked in this bus throw error
+                                if ($this->iHaveSeatsBookedIn($old_travel_bus3_id)) {
+                                        throw new AfwRuntimeException("Why change the travel bus 3 when I have seats booked inside");
+                                }
+                        }
+                }
+
+                // $this->cancelMyOldSeatsBooked();
+                // $this->set("status_date", date("Y-m-d H:i:s"));
+
+
 
                 if ($fields_updated["nb_beds"]) {
                         $this->set("trip1_option", "");
@@ -1017,6 +1047,23 @@ class Booking extends BtbObject
         */
 
 
+        public function iHaveSeatsBookedIn($travel_bus_id)
+        {
+                $booking_id = $this->getId();
+
+
+                $file_dir_name = dirname(__FILE__);
+
+
+                $tsObj = new TravelSeat();
+                $tsObj->select("travel_bus_id", $travel_bus_id);
+                $tsObj->select("booking_id", $booking_id);
+                $tsObj->select("booked", "Y");
+
+                return ($tsObj->count() > 0);
+        }
+
+        /*
         public function cancelMyOldSeatsBooked()
         {
                 $booking_id = $this->getId();
@@ -1053,7 +1100,7 @@ class Booking extends BtbObject
                 }
 
                 return $return;
-        }
+        }*/
 
 
         public function customerWantSakan()

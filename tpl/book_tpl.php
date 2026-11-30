@@ -23,7 +23,7 @@ $ttid = $travelObj->getVal("travel_template_id");
 
 
 
-                                <div class='front_btb_container'> <!-- hzm_attribute hzm_wd4 btb_travel_header -->
+                                <div class='front_btb_container <?php echo $step_name ?>'> <!-- hzm_attribute hzm_wd4 btb_travel_header -->
                                         <?php
                                         $full_travel_date = ($ds == "hijri") ? $travelObj->fullHijriDate("travel_date") : $travelObj->fullGregDate("travel_gdate");
                                         $full_return_date = ($ds == "hijri") ? $travelObj->fullHijriDate("return_date") : $travelObj->fullGregDate("return_gdate");

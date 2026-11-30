@@ -41,6 +41,8 @@ class TravelSeat extends BtbObject
      */
     public function getTypeSeat($wanted_seat_type, $nb_seats, $travelObj = null, $travelBusObj = null)
     {
+        /*
+        below is too much complex, we will do more simple
         // if there's booking put the type of travelers of this booking
         $bookingObj = $this->het("booking_id");
         if ($bookingObj) return $bookingObj->getTravelerTypeSeat();
@@ -52,9 +54,9 @@ class TravelSeat extends BtbObject
         // 3. state of bus filling (limit rows filled for this wanted seat type)
         // 
 
-        /**
+        **
          * @var TravelBus $travelBusObj
-         */
+         *
 
         if (!$travelBusObj) $travelBusObj = $this->het("tbus");
         if (!$travelBusObj) throw new RuntimeException("travel seat [$this->id] with no travel bus defined, btb integrity error");
@@ -64,8 +66,9 @@ class TravelSeat extends BtbObject
             $travelObj = $travelBusObj->het("travel");
         }
         if (!$travelObj) throw new RuntimeException("travel bus [$travelBusObj->id] with no travel defined, btb integrity error");
-
-        $rows_policy = $travelBusObj->applySeatsFillingPolicy($travelObj, $wanted_seat_type, $nb_seats);
+        */
+        if ($travelBusObj) $rows_policy = $travelBusObj->applySeatsFillingPolicy();
+        else $rows_policy = TravelBus::defaultSeatsFillingPolicy();
         // throw new AfwRuntimeException("rows_policy($wanted_seat_type) = ".var_export($rows_policy,true));
 
         return $rows_policy[$this->getMyRow()];
@@ -223,12 +226,12 @@ class TravelSeat extends BtbObject
         return ($this->estBooked() and $booking_id and ($this->getVal("booking_id") == $booking_id));
     }
 
-    public function cancelMyBooking($lang = "ar", $return_status = false)
+    public function cancelMyBooking(int $booking_id, $lang = "ar", $return_status = false)
     {
         $this->set("booked", "N");
         $this->set("booking_id", 0);
         // on ne peut pas annuler un booking paye confirme
-        $this->where("(confirmed is null or confirmed != 'Y')");
+        $this->where("booking_id=$booking_id and (confirmed is null or confirmed != 'Y')");
         $nb_rows = $this->update();
 
         if ($nb_rows == 1) {

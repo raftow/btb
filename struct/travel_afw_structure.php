@@ -24,8 +24,8 @@ class BtbTravelAfwStructure
 			$obj->after_save_edit = array("class" => 'TravelTemplate', "attribute" => 'travel_template_id', "currmod" => 'btb', "currstep" => 10);
 			// $obj->after_save_edit = array("mode" => "qsearch", "currmod" => 'btb', "class" => 'Travel', "submit" => true);
 		} else {
-			TravelArTranslator::initData();
-			TravelEnTranslator::initData();
+			// TravelArTranslator::initData();
+			// TravelEnTranslator::initData();
 		}
 	}
 
@@ -315,9 +315,9 @@ class BtbTravelAfwStructure
 			'STEP' => 2,
 			'FGROUP' => 'start',
 			'SEARCH' => true,
-			'QSEARCH' => true,
+			'QSEARCH' => '::hijri_mode',
 			'SHOW' => true,
-			'RETRIEVE' => true,
+			'RETRIEVE' => '::hijri_mode',
 			'EDIT' => true,
 			'QEDIT' => true,
 			'SIZE' => 10,
@@ -355,9 +355,9 @@ class BtbTravelAfwStructure
 			'STEP' => 2,
 			'FGROUP' => 'start',
 			'SEARCH' => true,
-			'QSEARCH' => true,
+			'QSEARCH' => '::greg_mode',
 			'SHOW' => true,
-			'RETRIEVE' => false,
+			'RETRIEVE' => '::greg_mode',
 			'EDIT' => true,
 			'QEDIT' => true,
 			'SIZE' => 32,
@@ -365,7 +365,7 @@ class BtbTravelAfwStructure
 			'UTF8' => false,
 			'CSS' => 'width_pct_25',
 			'TYPE' => 'GDAT',
-			'FORMAT' => 'FRM',
+			'FORMAT' => 'REMOVE-TIME',
 			'READONLY' => true,
 			'SEARCH-BY-ONE' => true,
 			'DISPLAY' => true,
@@ -540,7 +540,7 @@ class BtbTravelAfwStructure
 			'UTF8' => false,
 			'CSS' => 'width_pct_25',
 			'TYPE' => 'GDAT',
-			'FORMAT' => 'FRM',
+			'FORMAT' => 'REMOVE-TIME',
 			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
@@ -1226,6 +1226,23 @@ class BtbTravelAfwStructure
 			'SHOW' => false,
 			'EDIT' => false,
 			'READONLY' => true,
+			'MINIBOX' => true,
+			'MANDATORY' => false,
+			'CATEGORY' => 'FORMULA',
+			'TYPE' => 'TEXT',
+			'SEARCH-BY-ONE' => '',
+			'DISPLAY' => false,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+			'CSS' => 'width_pct_50',
+		),
+
+		'travel_title' => array(
+			'STEP' => 99,
+			'SHOW' => false,
+			'EDIT' => false,
+			'READONLY' => true,
+			'RETRIEVE' => true,
 			'MINIBOX' => true,
 			'MANDATORY' => false,
 			'CATEGORY' => 'FORMULA',

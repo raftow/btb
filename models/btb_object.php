@@ -13,6 +13,24 @@ class BtbObject extends AfwMomkenObject
                 return $this->sureIs("full_residence");
         }
 
+        /**
+         * @param string $field_name 
+         * @param string $col_struct
+         */
+        public function greg_mode($field_name, $col_struct)
+        {
+                return AfwSession::config("greg_mode", true);
+        }
+
+        /**
+         * @param string $field_name 
+         * @param string $col_struct
+         */
+        public function hijri_mode($field_name, $col_struct)
+        {
+                return AfwSession::config("hijri_mode", false);
+        }
+
         public static function userIsSuperAdmin($objme = null)
         {
                 if (!$objme)
@@ -180,6 +198,47 @@ class BtbObject extends AfwMomkenObject
 
                 return  $list_of_items;
         }
+
+
+
+        public static function code_of_seat_policy_enum($lkp_id = null)
+        {
+                $lang = AfwLanguageHelper::getGlobalLanguage();
+                if ($lkp_id)
+                        return self::seat_policy()['code'][$lkp_id];
+                else
+                        return self::seat_policy()['code'];
+        }
+
+        public static function list_of_seat_policy_enum()
+        {
+                $lang = AfwLanguageHelper::getGlobalLanguage();
+                return self::seat_policy()[$lang];
+        }
+
+        public static function seat_policy()
+        {
+                $arr_list_of_seat_policy = array();
+
+                $arr_list_of_seat_policy['en'][1] = 'Annual';
+                $arr_list_of_seat_policy['ar'][1] = 'سنوي';
+                $arr_list_of_seat_policy['code'][1] = '';
+
+                $arr_list_of_seat_policy['en'][2] = 'Semester';
+                $arr_list_of_seat_policy['ar'][2] = 'نصفي';
+                $arr_list_of_seat_policy['code'][2] = '';
+
+                $arr_list_of_seat_policy['en'][3] = 'Trimester';
+                $arr_list_of_seat_policy['ar'][3] = 'ثلثي';
+                $arr_list_of_seat_policy['code'][3] = '';
+
+                $arr_list_of_seat_policy['en'][4] = 'Quarter';
+                $arr_list_of_seat_policy['ar'][4] = 'ربعي';
+                $arr_list_of_seat_policy['code'][4] = '';
+
+                return $arr_list_of_seat_policy;
+        }
+
 
 
         public static function list_of_bus_category_enum()

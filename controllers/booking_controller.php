@@ -714,6 +714,7 @@ class BookingController extends AfwStepsController
                         $bookingObj->set("travelers_nb", $travelers);
                         $bookingObj->set("seats_nb", $travelers);
                         $bookingObj->set("nb_beds", $beds);
+                        $bookingObj->set("traveler_type_id", $traveler_type_id);
                         $bookingObj->commit();
 
                         $data["booking_id"] = $bookingObj->id;

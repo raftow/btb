@@ -404,7 +404,7 @@ class BtbTravelSeatAfwStructure
 			'MANDATORY' => true,
 			'UTF8' => false,
 			'TYPE' => 'GDAT',
-			'FORMAT' => 'FRM',
+			'FORMAT' => 'REMOVE-TIME',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,

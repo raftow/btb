@@ -669,9 +669,11 @@ span.plane.bus_seat {
     background-image: url(../pic/padlock32.png);
     background-repeat: no-repeat;
     background-size: 22px;
-    background-position: 10px;
+    background-position-x: 41% !important;
     text-align: left;
     padding-left: 4px;
+    background-color: #a09e9e !important;
+    border-color: #898686 !important;
 }
 
 .seat_confirmed {
