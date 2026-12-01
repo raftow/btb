@@ -1323,6 +1323,32 @@ class BtbTravelTemplateAfwStructure
 			'ERROR-CHECK' => true,
 		),
 
+
+		'traveler_type_mfk' => array(
+			'STEP' => 3,
+			'SHOW' => true,
+			'RETRIEVE' => true,
+			'EDIT' => true,
+			'QEDIT' => false,
+			'CSS' => 'width_pct_50',
+			'SIZE' => 32,
+			'MAXLENGTH' => 32,
+			'REQUIRED' => true,
+			'UTF8' => false,
+			'TYPE' => 'MFK',
+			'ANSWER' => 'traveler_type',
+			'ANSMODULE' => 'btb',
+			'DEFAUT' => ',1,3,',
+			'READONLY' => false,
+			'EDIT-SHORT-LIST' => true,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+			'MANDATORY' => true,
+			'ERROR-CHECK' => true,
+		),
+
 		'need_final_selection' => array(
 			'STEP' => 7,
 			'SHOW' => true,

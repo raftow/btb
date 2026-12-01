@@ -16,13 +16,13 @@ class BtbBookingAfwStructure
 
 			$obj->UNIQUE_KEY = array('travel_id', 'crm_customer_id', 'traveler_type_id');
 			$obj->editByStep = true;
-			$obj->editNbSteps = 12;
+			$obj->editNbSteps = 13;
 			$obj->showQeditErrors = true;
 			$obj->showRetrieveErrors = true;
 			$obj->general_check_errors = true;
 			$obj->horizontalTabs = true;
-			// $obj->after_save_edit = array("class"=>'Booking',"attribute"=>'xxxx_id', "currmod"=>'btb',"currstep"=>2);
-			$obj->after_save_edit = array("mode" => "qsearch", "currmod" => 'btb', "class" => 'Booking', "submit" => true);
+			$obj->after_save_edit = array("class" => 'Travel', "attribute" => 'travel_id', "currmod" => 'btb', "currstep" => 9);
+			// $obj->after_save_edit = array("mode" => "qsearch", "currmod" => 'btb', "class" => 'Booking', "submit" => true);
 		} else {
 			BookingArTranslator::initData();
 			BookingEnTranslator::initData();
@@ -148,7 +148,7 @@ class BtbBookingAfwStructure
 		),
 
 		'idn_type_id' => array(
-			'STEP' => 1,
+			'STEP' => 2,
 			'FGROUP' => 'customer_data',
 			'SHORTNAME' => 'idntype',
 			'SEARCH' => false,
@@ -162,8 +162,8 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'REQUIRED' => true,
 			'UTF8' => false,
-			'TYPE' => 'FK',
-			'ANSWER' => 'idn_type',
+			'TYPE' => 'ENUM',
+			'ANSWER' => 'FUNCTION',
 			'ANSMODULE' => 'ums',
 			'RELATION' => 'ManyToOne',
 			'READONLY' => false,
@@ -176,7 +176,7 @@ class BtbBookingAfwStructure
 		),
 
 		'idn' => array(
-			'STEP' => 1,
+			'STEP' => 2,
 			'FGROUP' => 'customer_data',
 			'SEARCH' => false,
 			'QSEARCH' => false,
@@ -202,7 +202,7 @@ class BtbBookingAfwStructure
 		),
 
 		'mobile' => array(
-			'STEP' => 1,
+			'STEP' => 2,
 			'FGROUP' => 'customer_data',
 			'SEARCH' => true,
 			'QSEARCH' => true,
@@ -229,7 +229,7 @@ class BtbBookingAfwStructure
 		),
 
 		'customer_gender_id' => array(
-			'STEP' => 1,
+			'STEP' => 2,
 			'SHORTNAME' => 'gender',
 			'SEARCH' => false,
 			'QSEARCH' => false,
@@ -253,7 +253,7 @@ class BtbBookingAfwStructure
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
-			'MANDATORY' => true,
+
 			'ERROR-CHECK' => true,
 		),
 
@@ -346,7 +346,7 @@ class BtbBookingAfwStructure
 			'ANSWER' => 'crm_customer',
 			'ANSMODULE' => 'crm',
 			'AUTOCOMPLETE' => true,
-			'RELATION' => 'ManyToOne',
+			'RELATION' => 'OneToMany',
 			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
@@ -404,7 +404,7 @@ class BtbBookingAfwStructure
 		),
 
 		'conditions' => array(
-			'STEP' => 2,
+			'STEP' => 13,
 			'FGROUP' => 'conditions',
 			'SHOW' => true,
 			'RETRIEVE' => false,
@@ -426,7 +426,7 @@ class BtbBookingAfwStructure
 		),
 
 		'capproval' => array(
-			'STEP' => 2,
+			'STEP' => 13,
 			'FGROUP' => 'conditions',
 			'SEARCH' => false,
 			'QSEARCH' => false,
@@ -461,7 +461,7 @@ class BtbBookingAfwStructure
 			'SEARCH' => false,
 			'QSEARCH' => false,
 			'SHOW' => true,
-			'RETRIEVE' => true,
+			'RETRIEVE' => false,
 			'EDIT' => true,
 			'QEDIT' => false,
 			'CSS' => 'width_pct_100',
@@ -479,7 +479,7 @@ class BtbBookingAfwStructure
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
-			'MANDATORY' => true,
+
 			'ERROR-CHECK' => true,
 		),
 
@@ -490,7 +490,7 @@ class BtbBookingAfwStructure
 			'SEARCH' => false,
 			'QSEARCH' => false,
 			'SHOW' => true,
-			'RETRIEVE' => true,
+			'RETRIEVE' => false,
 			'EDIT' => true,
 			'QEDIT' => false,
 			'SIZE' => 32,
@@ -506,7 +506,6 @@ class BtbBookingAfwStructure
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
-			'MANDATORY' => true,
 			'ERROR-CHECK' => true,
 		),
 
@@ -516,7 +515,7 @@ class BtbBookingAfwStructure
 			'SEARCH' => true,
 			'QSEARCH' => true,
 			'SHOW' => true,
-			'RETRIEVE' => false,
+			'RETRIEVE' => true,
 			'EDIT' => true,
 			'QEDIT' => false,
 			'CSS' => 'width_pct_50',
@@ -870,6 +869,25 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
+
+		'my_seats_booked' => array(
+			'STEP' => 6,
+			'FGROUP' => 'busselect',
+			'SHOW' => true,
+			'SIZE' => 255,
+			'EDIT' => true,
+			'TYPE' => 'TEXT',
+			'CATEGORY' => 'FORMULA',
+			'READONLY' => true,
+			'RETRIEVE' => true,
+			'SEARCH-BY-ONE' => '',
+			'DISPLAY' => true,
+			'MANDATORY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+			'CSS' => 'width_pct_100',
+		),
+
 		'bus_select_comment' => array(
 			'STEP' => 44,
 			'FGROUP' => 'busselect',
@@ -1059,7 +1077,7 @@ class BtbBookingAfwStructure
 			'CATEGORY' => 'FORMULA',
 			'READONLY' => true,
 			'SEARCH-BY-ONE' => '',
-			'DISPLAY' => false,
+			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'CSS' => 'width_pct_100',
@@ -1095,7 +1113,7 @@ class BtbBookingAfwStructure
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
 			'SEARCH-BY-ONE' => true,
-			'DISPLAY' => '',
+			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'CSS' => 'width_pct_100',
@@ -1526,7 +1544,6 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -1550,7 +1567,6 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -1577,7 +1593,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -1605,7 +1621,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -1675,7 +1691,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -1703,7 +1719,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -1727,7 +1743,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -1754,7 +1770,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -1782,7 +1798,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -1852,7 +1868,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -1880,7 +1896,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -1904,7 +1920,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -1931,7 +1947,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -1959,7 +1975,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2029,7 +2045,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -2057,7 +2073,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2081,7 +2097,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -2108,7 +2124,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -2136,7 +2152,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2206,7 +2222,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -2234,7 +2250,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2258,7 +2274,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -2285,7 +2301,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -2313,7 +2329,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2383,7 +2399,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -2411,7 +2427,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2435,7 +2451,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -2462,7 +2478,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -2490,7 +2506,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2560,7 +2576,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -2588,7 +2604,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2612,7 +2628,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -2639,7 +2655,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -2667,7 +2683,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2737,7 +2753,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -2765,7 +2781,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2789,7 +2805,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -2816,7 +2832,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -2844,7 +2860,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2914,7 +2930,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -2942,7 +2958,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -2966,7 +2982,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -2993,7 +3009,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -3021,7 +3037,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -3090,7 +3106,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -3118,7 +3134,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -3142,7 +3158,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -3169,7 +3185,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -3197,7 +3213,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -3267,7 +3283,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',
@@ -3295,7 +3311,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 48,
 			'MIN-SIZE' => 3,
 			'CHAR_TEMPLATE' => 'ALPHABETIC,SPACE',
-			'MANDATORY' => true,
+
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -3319,7 +3335,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'ENUM',
 			'ANSWER' => 'FUNCTION',
@@ -3346,7 +3362,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'idn_type',
@@ -3374,7 +3390,7 @@ class BtbBookingAfwStructure
 			'MAXLENGTH' => 32,
 			'MIN-SIZE' => 5,
 			'CHAR_TEMPLATE' => '',
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
 			'READONLY' => false,
@@ -3444,7 +3460,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
-			'MANDATORY' => true,
+
 			'UTF8' => false,
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler',

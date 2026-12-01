@@ -36,6 +36,9 @@ class TravelerType extends BtbObject
    // X - عوائل  
    public static $TRAVELER_TYPE_X = 3;
 
+   // Y - حسب جنس المسافر  
+   public static $TRAVELER_TYPE_Y = 6;
+
 
 
    public static $DATABASE      = "";

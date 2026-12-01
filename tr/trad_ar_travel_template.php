@@ -70,6 +70,8 @@ class TravelTemplateArTranslator
                 $trad["travel_template"]["travelers_nb"] = "عدد المسافرين المقدر";
                 $trad["travel_template"]["travel_level"] = "الدرجة";
 
+                $trad["travel_template"]["traveler_type_mfk"] = "أنواع المقاعد المسموحة في الرحلة";
+
 
                 $trad["travel_template"]["depart_city_id"] = "مدينة الإنطلاق والعودة";
                 $trad["travel_template"]["city1_id"] = "مدينة الرحلة الأولى";

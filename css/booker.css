@@ -13141,7 +13141,7 @@ div.travel_minibox.step2 {
 }
 
 .front_step_text.hzm_data.front_step_help {
-  padding-right: 90px;
+  padding-right: 10px;
 }
 
 .hzm_data.front_step_text {
@@ -13724,6 +13724,7 @@ div.payment_price {
   float: right;
   width: auto;
   margin-right: calc(50% - 140px) !important;
+  margin-top: 15px;
 }
 
 div.hzm_bloc_travel>h6>strong {

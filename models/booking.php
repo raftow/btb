@@ -196,12 +196,20 @@ class Booking extends BtbObject
 
         protected function getPublicMethods()
         {
-
                 $pbms = array();
 
                 $color = "green";
-                $title_ar = "تحديث المركبات المتوفر فيها مقاعد";
-                $pbms["xc123B"] = array("METHOD" => "updateBuses", "COLOR" => $color, "LABEL_AR" => $title_ar, "ADMIN-ONLY" => true, "BF-ID" => "", 'ICON' => 'bus', 'STEP' => 4);
+                $title_ar = "تحديث بيانات العميل";
+                $pbms["br8eti"] = array("METHOD" => "updateCustomerInfo", "COLOR" => $color, "LABEL_AR" => $title_ar, "ADMIN-ONLY" => true, 'STEP' => 1);
+
+
+
+
+                if (!$this->estPaid() and !$this->estConfirmed()) {
+                        $color = "green";
+                        $title_ar = "تحديث المركبات المتوفر فيها مقاعد";
+                        $pbms["xc123B"] = array("METHOD" => "updateBuses", "COLOR" => $color, "LABEL_AR" => $title_ar, "ADMIN-ONLY" => true, "BF-ID" => "", 'ICON' => 'bus', 'STEP' => 4);
+                }
 
                 $color = "yellow";
                 $title_ar = "حفظ وحساب الفاتورة";
@@ -666,6 +674,20 @@ class Booking extends BtbObject
                 $travelObj = $this->het("travel_id");
                 if (!$travelObj) return "ERROR-NO-TRAVEL";
                 return $travelObj->getCode() . "-B" . $this->id;
+        }
+
+        public function updateCustomerInfo($lang = 'ar')
+        {
+                $crmCustomerObj = $this->het("crm_customer_id");
+                if ($crmCustomerObj) {
+                        $this->set("customer_gender_id", $crmCustomerObj->getVal("gender_id"));
+                        $this->set("email", $crmCustomerObj->getVal("email"));
+                        $this->set("mobile", $crmCustomerObj->getVal("mobile"));
+                        $this->set("idn", $crmCustomerObj->getVal("idn"));
+                        $this->set("idn_type_id", $crmCustomerObj->getVal("idn_type_id"));
+
+                        $this->commit();
+                }
         }
 
 
@@ -1354,16 +1376,33 @@ class Booking extends BtbObject
                 $tbus3_id = $this->getVal("travel_bus3_id");
                 if (!$tbus3_id) $tbus3_id = 0;
 
-
-                $file_dir_name = dirname(__FILE__);
-
-
                 $tsObj = new TravelSeat();
                 $tsObj->select("booking_id", $booking_id);
                 $tsObj->where("travel_bus_id in ($tbus1_id, $tbus2_id, $tbus3_id)");
                 $tsObj->select("booked", "Y");
 
                 return $tsObj->count();
+        }
+
+        public function calcMy_seats_booked($what = 'value', $separator = '-')
+        {
+                $booking_id = $this->getId();
+
+                $tbus1_id = $this->getVal("travel_bus1_id");
+                if (!$tbus1_id) $tbus1_id = 0;
+                $tbus2_id = $this->getVal("travel_bus2_id");
+                if (!$tbus2_id) $tbus2_id = 0;
+                $tbus3_id = $this->getVal("travel_bus3_id");
+                if (!$tbus3_id) $tbus3_id = 0;
+
+                $tsObj = new TravelSeat();
+                $tsObj->select("booking_id", $booking_id);
+                $tsObj->where("travel_bus_id in ($tbus1_id, $tbus2_id, $tbus3_id)");
+                $tsObj->select("booked", "Y");
+
+                $return_arr = $tsObj->loadCol('seat_code');
+
+                return implode($separator, $return_arr);
         }
 
         public function calcBus_select_comment()

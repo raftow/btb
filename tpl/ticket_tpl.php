@@ -6,6 +6,7 @@
  * @var string $ds
  */
 if ($bookingObj) {
+
     $my_status = $bookingObj->calcStatus($lang, $translate = false);
     $travelObj = $bookingObj->het("travel_id");
     if (!$travelObj) throw new AfwRuntimeException("This travel has been deleted");
@@ -13,18 +14,30 @@ if ($bookingObj) {
     $full_travel_date = ($ds == "hijri") ? $travelObj->fullHijriDate("travel_date") : $travelObj->fullGregDate("travel_gdate");
     $full_return_date = ($ds == "hijri") ? $travelObj->fullHijriDate("return_date") : $travelObj->fullGregDate("return_gdate");
 
+
+
 ?>
     <div class="booker_container ticket">
         <div class='hzm_attribute hzm_wd4 hzm_minibox_header0'>
 
             <div class='front_bloc hzm_travel_bloc ticket status_<?php echo $my_status; ?>'>
                 <div class='mb_long_title my_booking'>
-                    <div class='btb_my_ticket'>
-                        حجز رقم <?php echo $bookingObj->getCode(); ?> مع <?php echo $travelObj->calcTravel_company_full_name(); ?>
+                    <div class='btb_my_ticket fright'>
+                        حجز <?php echo $bookingObj->getBookingReference(); ?> مع <?php echo $travelObj->calcTravel_company_full_name(); ?>
                     </div>
                     <div class='btb_my_ticket fleft'>
-                        حالة الحجز <div class='booking_status status_<?php echo $my_status; ?>'><?php echo $bookingObj->status; ?> </div>
+                        <div class='booking_status status_<?php echo $my_status; ?>'><?php echo $bookingObj->status; ?> </div>
                     </div>
+                </div>
+                <div class='my_booking_barcode'>
+                    <?php
+                    $brcode = $bookingObj->getBarcodeNumber();
+                    ?>
+                    <link rel="preconnect" href="https://fonts.googleapis.com">
+                    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+                    <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+39+Extended+Text&display=swap" rel="stylesheet">
+
+                    <span style="ffont-family: 'Libre Barcode 39 Extended Text';font-size: 85px;padding-right: 15px;"><?php echo $brcode; ?></span>
                 </div>
                 <div class='my_booking_dates'>
                     <div class='mb_med_title my_booking'>
@@ -182,9 +195,7 @@ if ($bookingObj) {
                             </div>
                         </div>
                     </div>
-                    <div class='my_ticket_qrcode'>
-                        <img src='tpl/qrcode.png' class='img_qrcode'>
-                    </div>
+
                 </div>
             </div>
 

@@ -371,6 +371,7 @@ class BookingController extends AfwStepsController
         protected function getSpecialDataFromRequest(array $request, string $step_name)
         {
                 $data = $request;
+                if (!$data["date_system"]) $data["date_system"] = $data["ds"];
                 $data["travelObj"] = $travelObj = self::getTravelObject($data);
                 if ($travelObj) {
                         $data["tid"] = $travelObj->id;
@@ -424,7 +425,7 @@ class BookingController extends AfwStepsController
 
                 if ($customerObj) {
                         $data["mobile_readonly"] = "readonly";
-                        $data["birth_gdate_readonly"] = "readonly";
+                        $data["birth_date_readonly"] = "readonly";
 
                         if (!$data["city_id"]) $data["city_id"] = $customerObj->getVal("city_id");
                         if (!$data["customer_gender_id"]) $data["customer_gender_id"] = $customerObj->getVal("gender_id");
@@ -461,10 +462,14 @@ class BookingController extends AfwStepsController
                         $genderList[2] = "انثى";
                         $data["genderList"] = $genderList;
 
-                        $travelerTypeList = array();
-                        $travelerTypeList[1] = "رجال عزابي";
-                        // $travelerTypeList[2] = "نساء";
-                        $travelerTypeList[3] = "عوائل";
+                        $travelTemplateObj = $travelObj->het("travel_template_id");
+
+                        $travelerTypeListDefault = array();
+                        $travelerTypeListDefault[1] = "رجال فقط";
+                        $travelerTypeListDefault[3] = "عوائل";
+
+                        $travelerTypeList = $travelTemplateObj ? $travelTemplateObj->get("traveler_type_mfk") : $travelerTypeListDefault;
+
                         $data["travelerTypeList"] = $travelerTypeList;
                 }
 
@@ -501,6 +506,9 @@ class BookingController extends AfwStepsController
         public function initConditionsData($request)
         {
                 $data = $this->getDataFromRequest($request, "conditions");
+                if ($data["logout"]) {
+                        AfwSession::logout();
+                }
                 // die("initConditionsData returned " . var_export($data, true));
                 return $data;
         }
@@ -701,12 +709,13 @@ class BookingController extends AfwStepsController
                         if (!$customer_id) $this->renderError("saveBookingObject -customer id lost");
                         if (!$tid) $this->renderError("saveBookingObject -travel id lost");
                         if (!$travelers) $this->renderError("saveBookingObject -travelers nb lost");
-                        if (!$travelers) $this->renderError("saveBookingObject -beds nb lost");
+                        if (!$beds) $this->renderError("saveBookingObject -beds nb lost");
                         if (!$traveler_type_id) $this->renderError("saveBookingObject -traveler_type_id lost");
 
                         // create a booking for this travel and this customer 
                         //throw new AfwRuntimeException("traveler_type_id = $traveler_type_id");
                         list($bookingObj, $message) = Booking::createOrUpdateBooking($tid, $customer_id, $traveler_type_id, $travelers, $beds);
+                        $bookingObj->updateCustomerInfo($lang);
                         //throw new AfwRuntimeException("traveler_type_id = $traveler_type_id, booking->ttid = ".$bookingObj->getVal("traveler_type_id")."");
                         if ($message or (!$bookingObj)) $this->renderError("saveBookingObject : $message ");
                         $this->setObject($bookingObj);
@@ -1205,7 +1214,7 @@ class BookingController extends AfwStepsController
                                 $arr_notes[] = "أدخل الرمز السر في ظهر البطاقة";
                         } elseif ($data["current_option"] == "transfer") {
                                 $arr_notes[] = "تواصل واتساب مع المشرف المبين رقمه في الأسفل";
-                                $arr_notes[] = "أو اضغط هنا : <a target='__whatsapp' href='https://wa.me/0598660899'>0598660899</a>";
+                                $arr_notes[] = "أو اضغط هنا : <a target='__whatsapp' href='https://wa.me/00966598660899'>0598660899</a>";
                                 $arr_notes[] = "أعلمه برقم حجزك وهو : " . $bookingObj->getBookingReference();
                                 $arr_notes[] = "أعلمه بالمبلغ الذي ستقوم بتحويله";
                                 $arr_notes[] = "قم بتحويل المبلغ إلى الحساب المبين في الأسفل";

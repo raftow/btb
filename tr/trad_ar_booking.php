@@ -25,6 +25,7 @@ class BookingArTranslator
         $trad["booking"]["status.not_paid"] = "محجوز";
         $trad["booking"]["status.paid"] = "مدفوع";
         $trad["booking"]["status.confirmed"] = "مؤكد";
+        $trad["booking"]["my_seats_booked"] = "المقاعد المحجوزة";
 
         $trad["booking"]["status_date"] = "تاريخ الحالة";
 
@@ -184,11 +185,11 @@ class BookingArTranslator
         $trad["booking"]["trip3_room_mfk"] = "الغرف في المدينة 3";
 
 
-        $trad["booking"]["traveler_type_id"] = "نوع المسافرين";
+        $trad["booking"]["traveler_type_id"] = "نوع المقاعد";
         $trad["booking"]["payment_infos"] = "معلومات السداد";
 
-        $trad["booking"]["step1"] = "الرحلة والعميل";
-        $trad["booking"]["step2"] = "الشروط";
+        $trad["booking"]["step1"] = "الرحلة";
+        $trad["booking"]["step2"] = "العميل";
         $trad["booking"]["step3"] = "بيانات الحجز";
         $trad["booking"]["step4"] = "خيارات السكن";
         $trad["booking"]["step5"] = "اختيار المسافرين";
@@ -199,6 +200,7 @@ class BookingArTranslator
         $trad["booking"]["step10"] = "بيانات المسافرين (2)";
         $trad["booking"]["step11"] = "بيانات المسافرين (3)";
         $trad["booking"]["step12"] = "الغرف";
+        $trad["booking"]["step13"] = "الشروط";
 
 
         $trad["booking"]["roomDayList"] = "الغرف المحجوزة";

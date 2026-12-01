@@ -11,7 +11,7 @@ $ttid = $travelObj->getVal("travel_template_id");
 <div class="booker_bg_pic">
         <div class="booker_bg">
                 <div class="booker_container">
-                        <form id="booking_form" method="POST">
+                        <form id="booking_form" method="POST" action="i.php">
                                 <input type="hidden" name="cn" id="cn" value="booking">
                                 <input type="hidden" name="mt" id="mt" value="">
                                 <input type="hidden" name="tid" id="tid" value="<?php echo $travelObj->id; ?>">

@@ -5747,12 +5747,21 @@ div.copyright>div.innercontainer {
     border-left: 0px solid gray;
 }
 
-.btb_my_ticket {
-    margin-right: 10px;
+.btb_my_ticket.fright {
+    margin-right: 1%;
     font-size: 19px;
     padding-top: 10px;
     font-weight: normal;
-    width: 100%;
+    width: 70%;
+    color: #000 !important;
+}
+
+.btb_my_ticket.fleft {
+    margin-left: 1%;
+    font-size: 19px;
+    padding-top: 10px;
+    font-weight: normal;
+    width: 28%;
 }
 
 .my_ticket_qrcode {
@@ -5781,16 +5790,16 @@ div.copyright>div.innercontainer {
 
 .my_booking_dates {
     background-color: white;
-    width: 80%;
-    margin-left: 10%;
-    margin-right: 10%;
+    width: 94%;
+    margin-left: 3%;
+    margin-right: 3%;
     margin-top: 20px;
     height: max-content;
     float: right;
 }
 
 .my_ticket_data {
-    width: 77%;
+    width: 100%;
     float: right;
     margin: 0 !important;
 }
@@ -5884,9 +5893,10 @@ div.btb_print {
 }
 
 .mb_long_title.my_booking {
-    width: 80%;
-    margin-right: 10%;
-    margin-left: 10%;
+    width: 94%;
+    margin-right: 3%;
+    margin-left: 3%;
+    float: right;
 }
 
 
@@ -5941,9 +5951,9 @@ div.ticket.status_paid>div>div.btb_my_ticket {
 
 
 .front_bloc.btb_data_props {
-    width: 80%;
-    margin-left: 10%;
-    margin-right: 10%;
+    width: 94%;
+    margin-left: 3%;
+    margin-right: 3%;
     margin-bottom: 20px;
     float: right;
     background-color: #ffffffa1;
@@ -5983,8 +5993,13 @@ div.booking_data>label {
 
 
 .mb_big_title.my_booking {
-    border: 1px solid #4cb2fd;
+    border-top: 1px solid #4cb2fd;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    border-bottom: 1px solid #4cb2fd;
 }
+
 
 .mb_big_title {
     color: #ad830f;
@@ -6151,7 +6166,7 @@ span.btb_price {
 
 .btb_level_bloc.leftbloc {
     width: 15%;
-    max-width: 100px;
+    max-width: 110px;
     float: right;
     min-width: 110px;
     border: none;
@@ -6961,17 +6976,17 @@ p.front_title {
 
 .front_step_text.front_step_name {
     font-size: 18px;
-    background-color: #050505;
+    /* background-color: #050505; */
     padding: 0px 24px;
     border-radius: 18px;
-    color: white;
-    margin-top: 10px;
+    font-weight: bold;
+    margin-bottom: 0;
     width: auto !important;
     max-width: max-content;
     margin-left: auto;
     margin-right: auto;
     line-height: 32px;
-    margin-bottom: 20px;
+    margin-top: 20px;
 }
 
 .masar.ul_container {
@@ -7400,4 +7415,30 @@ div#div_data_busDiv {
     width: 350px;
     margin-right: calc(50% - 175px);
     margin-left: calc(50% - 175px);
+}
+
+
+input#birth_gdate[readonly] {
+    background-color: white;
+    border: none !important;
+}
+
+input#birth_date[readonly] {
+    background-color: white;
+    border: none !important;
+}
+
+input#mobile[readonly] {
+    background-color: white;
+    border: none !important;
+}
+
+a#switch_customer {
+    float: left;
+    background-color: #ff7f27;
+    color: white;
+    padding: 9px;
+    height: 42px;
+    margin-top: -12px;
+    font-weight: normal !important;
 }
