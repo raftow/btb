@@ -6202,10 +6202,14 @@ span.btb_price {
 
 .btb_level1.btb_level_bloc {
     background-color: #009688;
+    zoom: 88%;
+    margin-top: 18px;
 }
 
 .btb_level2.btb_level_bloc {
     background-color: #a39c17;
+    zoom: 88%;
+    margin-top: 18px;
 }
 
 .btb_minibox_big_title {
