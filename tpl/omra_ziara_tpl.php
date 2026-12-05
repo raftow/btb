@@ -427,7 +427,10 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                         <div class="list go_<?php echo  $travelFoundItem->start_day_part ?> return_<?php echo  $travelFoundItem->end_day_part ?> buscateg_<?php echo  $travelFoundItem->getVal("travel_level") ?> ">
                                                                                 <div class="list-con">
                                                                                         <div class="right-side">
-                                                                                                <?php echo  $travelFoundItem->showTravelCompanyLogo(); ?>
+                                                                                                <div class='travel-logo'>
+                                                                                                        <?php echo  $travelFoundItem->showTravelCompanyLogo(); ?>
+                                                                                                        <?php echo  $travelFoundItem->showTravelInfos(); ?>
+                                                                                                </div>
                                                                                         </div>
                                                                                         <div class="left-side">
                                                                                                 <div class="btn-container">
@@ -437,14 +440,13 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                                                                 </a>
                                                                                                         </button>
                                                                                                 </div>
-                                                                                                <?php echo  $travelFoundItem->showTravelInfos(); ?>
                                                                                         </div>
                                                                                 </div>
                                                                                 <div class="list-con">
                                                                                         <div class="right-side">
                                                                                                 <h4>
                                                                                                         <p>
-                                                                                                                الإنطلاق من <?php echo  $travelFoundItem->start_place ?>
+                                                                                                                الإنطلاق س
                                                                                                         </p>
                                                                                                         <span class='btb_time'>
                                                                                                                 <?php echo  $travelFoundItem->printAttribute("planned_start_time"); ?>
@@ -536,29 +538,36 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                         <div class="ads-component">
                                                 <div class="calque-ad">
                                                         <div class="ad-body">
-                                                                <img class='ad-picture' src='pic/bus-sa-ilan.png' />
+                                                                <img class='ad-picture' src='../client-bisat/ilan/bisat-ilan.png' />
                                                         </div>
                                                 </div>
                                                 <div class="calque-ad">
                                                         <div class="ad-body">
-                                                                <img class='ad-picture' src='pic/tawaf.jpg' />
+                                                                <img class='ad-picture' src='../client-bisat/ilan/tawaf.jpg' />
                                                         </div>
                                                 </div>
                                                 <div class="calque-ad">
                                                         <div class="ad-body">
-                                                                <img class='ad-picture' src='pic/bus-sa-ilan.png' />
+                                                                <img class='ad-picture' src='../client-bisat/ilan/bisat-ilan-madina.png' />
                                                         </div>
                                                 </div>
                                                 <div class="calque-ad">
                                                         <div class="ad-body">
-                                                                <img class='ad-picture' src='pic/bab-aziz.jpg' />
+                                                                <img class='ad-picture' src='../client-bisat/ilan/bus-sa-ilan.png' />
+                                                        </div>
+                                                </div>
+
+                                                <div class="calque-ad">
+                                                        <div class="ad-body">
+                                                                <img class='ad-picture' src='../client-bisat/ilan/bisat-ilan-makka.png' />
                                                         </div>
                                                 </div>
                                                 <div class="calque-ad">
                                                         <div class="ad-body">
-                                                                <img class='ad-picture' src='pic/bisat companya.jpg' />
+                                                                <img class='ad-picture' src='../client-bisat/ilan/bab-aziz.jpg' />
                                                         </div>
                                                 </div>
+
                                         </div>
                                 </div>
                         </div>

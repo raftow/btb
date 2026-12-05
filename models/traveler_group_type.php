@@ -50,6 +50,17 @@ class TravelerGroupType extends BtbObject
         // $this->after_save_edit = array("class"=>Road,"attribute"=>road_id, "currmod"=> 'btb',"currstep"=>9);
     }
 
+    public static function loadAll($where = "")
+    {
+        $obj = new TravelerGroupType();
+        $obj->select("active", 'Y');
+        if ($where) $obj->where($where);
+
+        $objList = $obj->loadMany();
+
+        return $objList;
+    }
+
     public static function loadById($id)
     {
         $obj = new TravelerGroupType();

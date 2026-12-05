@@ -979,7 +979,7 @@ class TravelBus extends BtbObject
 
                 $bookingObj = null;
                 if ($booking_id) $bookingObj = Booking::loadById($booking_id);
-                if ($bookingObj) $wanted_seat_type = $bookingObj->getTravelerTypeSeat();
+                if ($bookingObj) $wanted_seat_type = "family";
                 elseif ($booking_ongoing) return "Error : booking ongoing but booking_id=[$booking_id] not found";
                 else $wanted_seat_type = "all";
 
@@ -1263,9 +1263,10 @@ class TravelBus extends BtbObject
                 $iw = 3,
                 $ih = 3,
                 $driver_seat_width = 45,
+                $nb_rows = 12
         ) {
                 // rafik-dbg position of seats for vertical align
-                $vertical_turn = array('sens' => "inv-watch", 'translate_x' => -10, 'translate_y' => 450); // null;//
+                $vertical_turn = array('sens' => "inv-watch", 'translate_x' => -10, 'translate_y' => -30 + $nb_rows * ($sh + $ih)); // null;//
                 $bus_num = $this->getVal("bus_num");
                 return $this->calcBusDiv(
                         $what,
@@ -1873,8 +1874,12 @@ class TravelBus extends BtbObject
                 $tsObj = TravelSeat::loadByMainIndex($travel_bus_id, $seat_code, $create_obj_if_not_found = false);
                 if ((!$tsObj) or (!$tsObj->getId())) return array('STATUS' => 'SEAT_NOT_FOUND', 'MESSAGE' => "booking error : seat $seat_code not defined in travel bus $travel_bus_id !");
 
-                if ((!$tsObj->sureIs("booked")) or ($tsObj->getVal("booking_id") != $booking_id) or ($tsObj->getVal("traveler_id") != $traveler_id)) {
-                        if ($tsObj->sureIs("booked") and ($tsObj->getVal("booking_id") > 0) and ($tsObj->getVal("booking_id") != $booking_id)) return array('STATUS' => 'SEAT_BOOKED_ALREADY', 'MESSAGE' => "booking error : sorry the seat $seat_code in travel bus $travel_bus_id is already booked by someone else!");
+                if (($tsObj->sureIs("booked")) and ($tsObj->getVal("booking_id") > 0) and ($tsObj->getVal("booking_id") != $booking_id)) {
+                        return array('STATUS' => 'SEAT_BOOKED_ALREADY', 'MESSAGE' => "booking error : sorry the seat $seat_code in travel bus $travel_bus_id is already booked by someone else!");
+                } elseif (($tsObj->sureIs("booked")) and ($tsObj->getVal("booking_id") == $booking_id)) {
+                        return array('STATUS' => 'SEAT_ALREADY_BOOKED_FOR_ME', 'MESSAGE' => "the seat $seat_code in travel bus $travel_bus_id has been already booked for you (B$booking_id)");
+                } else {
+
                         $tsObj->set("booked", "Y");
                         $tsObj->set("booking_id", $booking_id);
                         $tsObj->set("traveler_id", $traveler_id);
@@ -1886,14 +1891,12 @@ class TravelBus extends BtbObject
                                 // reload object to see what happened
                                 unset($tsObj);
                                 $tsObj = TravelSeat::loadByMainIndex($travel_bus_id, $seat_code, $create_obj_if_not_found = false);
-                                if ((!$tsObj) or (!$tsObj->getId())) return array('STATUS' => 'SEAT_DELETED', 'MESSAGE' => "booking error : seat $seat_code not defined in travel bus $travel_bus_id !");
-                                if ($tsObj->sureIs("booked") and $tsObj->getVal("booking_id") != $booking_id) return array('STATUS' => 'SEAT_BOOKED_NOW', 'MESSAGE' => "booking error : sorry the seat $seat_code in travel bus $travel_bus_id is already booked by someone else!");
+                                if ((!$tsObj) or (!$tsObj->getId())) return array('STATUS' => 'SEAT_DELETED', 'MESSAGE' => "booking error : seat $seat_code not defined or deleted from travel bus $travel_bus_id !");
+                                if ($tsObj->sureIs("booked") and $tsObj->getVal("booking_id") != $booking_id) return array('STATUS' => 'SEAT_BOOKED_NOW', 'MESSAGE' => "booking error : sorry the seat $seat_code in travel bus $travel_bus_id has been just now booked by someone else!");
                                 return array('STATUS' => 'SEAT_BOOKING_ERROR', 'MESSAGE' => "booking error : sorry the seat $seat_code in travel bus $travel_bus_id can't be booked. please try later !");
                         }
 
                         return array('STATUS' => 'SEAT_BOOKING_OK', 'MESSAGE' => "the seat $seat_code in travel bus $travel_bus_id has been booked for you ($booking_id, $traveler_id)");
-                } else {
-                        return array('STATUS' => 'SEAT_ALREADY_BOOKED_FOR_ME', 'MESSAGE' => "the seat $seat_code in travel bus $travel_bus_id has been already booked for you ($booking_id, $traveler_id)");
                 }
         }
 
@@ -2309,7 +2312,7 @@ class TravelBus extends BtbObject
                 return [true, ''];
         }
 
-        public  function applySeatsBooking(int $booking_id, string $seats_bus_selected, $busNum, $travelersList = array())
+        public  function applySeatsBooking(int $booking_id, string $seats_bus_selected, int $busNum, $travelersList = array())
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 $currentSeatsList = $this->getMyCurrentSeats($booking_id);
@@ -2327,8 +2330,11 @@ class TravelBus extends BtbObject
                 $seats_booking_results_arr = array();
 
                 $traveller_num = 0;
-                $new_seats_bus = "";
-                $warning = "";
+
+                // bus seats we finally succeeded to book
+                $bus_seats_really_booked = "";
+
+                $error = "";
                 $information = "";
                 foreach ($seats_bus_arr as $seat_code) {
                         if ($seat_code) {
@@ -2350,19 +2356,21 @@ class TravelBus extends BtbObject
                                         $seats_booking_result_status = $seats_booking_results_arr[$seat_code]["STATUS"];
                                         if ($seats_booking_result_status != "SEAT_ALREADY_BOOKED_FOR_ME") {
                                                 if ($seats_booking_result_status != "SEAT_BOOKING_OK") {
-                                                        $warning .= "لا يمكن حجز المقعد [" . $seat_code .
-                                                                "]<br>\nالسبب : " . $seats_booking_result_status . " " .
-                                                                $this->translate($seats_booking_result_status, $lang) . "<br>\n";
+                                                        $seats_booking_result_status_translated = $this->translate($seats_booking_result_status, $lang);
+                                                        $error .= "لا يمكن حجز المقعد [$seat_code]<br>\n السبب : $seats_booking_result_status $seats_booking_result_status_translated <br>\n";
                                                 } else {
-                                                        $new_seats_bus .= $seat_code . "-";
+                                                        // seat successfully booked for me
+                                                        $bus_seats_really_booked .= $seat_code . "-";
                                                         $information .= "تم حجز المقعد " . $seat_code . " $traveler_name<br>\n";
                                                 }
                                         } else {
-                                                $new_seats_bus .= $seat_code . "-";
+                                                // seat already booked for me at same time from another device we don't need to rebook
+                                                $bus_seats_really_booked .= $seat_code . "-";
                                                 $information .= "محاولة ثانية لحجز نفس المقعد " . $seat_code . " $traveler_name<br>\n";
                                         }
                                 } else {
-                                        $new_seats_bus .= $seat_code . "-";
+                                        // seat already booked we don't need to rebook
+                                        $bus_seats_really_booked .= $seat_code . "-";
                                         if ($currentSeatsTravelerArr[$seat_code]["traveler_id"] != $traveler_id) {
                                                 $this->assignSeatForTraveler($seat_code, $booking_id, $traveler_id, $lang);
                                         }
@@ -2381,7 +2389,7 @@ class TravelBus extends BtbObject
                 unset($toCancelBookingSeatsArr[$busNum]);
                 unset($currentSeatsList[$busNum]);
 
-                return array($information, $warning, trim($new_seats_bus, "-"));
+                return array($information, $error, trim($bus_seats_really_booked, "-"));
         }
 
 
@@ -2419,7 +2427,7 @@ class TravelBus extends BtbObject
                 $tseatsList = $this->relAllSeatList()->resetWhere($where)->getList();
                 foreach ($tseatsList as $tseatsItem) {
                         if ($tseatsItem->sureIs("booked")) {
-                                $seat_type = $tseatsItem->getBookedTypeSeat();
+                                $seat_type = $tseatsItem->getBook edTypeSeat();
                         } else {
                                 $seats_free++;
                         }
@@ -2505,10 +2513,13 @@ class TravelBus extends BtbObject
         public function getMaxRows()
         {
                 if ($this->max_rows > 0) return $this->max_rows;
-                $bus = $this->het("bus_id");
-                if (!$bus)  throw new RuntimeException("any travel bus must have a defined bus");
+                /**
+                 * @var Bus $busObj
+                 */
+                $busObj = $this->het("bus_id");
+                if (!$busObj)  throw new RuntimeException("any travel bus must have a defined bus");
 
-                $this->max_rows = $bus->getMaxRows();
+                $this->max_rows = $busObj->getMaxRows();
                 if ($this->max_rows < 0) throw new RuntimeException("unknown number of rows for bus template");
                 return $this->max_rows;
         }

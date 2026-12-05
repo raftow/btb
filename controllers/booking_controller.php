@@ -49,12 +49,14 @@ class BookingController extends AfwStepsController
                         $welcome = $customerMe->translate("welcome", $lang);
                         $welcome_user = "<span> $welcome </span><br>$user_full<p>$user_type_name</p>";
                         $user_picture = $customerMe->getCustomerPicture();
-                        $user_account_page = "customer_account.php";
+                        $user_account_page = "traveler_account.php";
+                        $user_account_page_title = "حساب المسافر";
                         $ord = $customerMe->id % 5;
                         $user_bg_class = "ubg" . $ord;
                 } else {
-                        $user_picture = '<i class="hzm-container-center hzm-vertical-align-middle hzm-icon-std hzm-user-account fa-user"></i></a>';
-                        $user_account_page = "customer_login.php";
+                        $user_picture = '<i class="hzm-container-center hzm-vertical-align-middle hzm-icon-std hzm-user-account fa-login"></i></a>';
+                        $user_account_page = "traveler_login.php";
+                        $user_account_page_title = "تسجيل الدخول للمسافر";
                         $user_bg_class = "ubg0";
                 }
 
@@ -95,6 +97,7 @@ class BookingController extends AfwStepsController
                 $data_tokens["user_picture"] = $user_picture;
                 $data_tokens["user_bg_class"] = $user_bg_class;
                 $data_tokens["user_account_page"] = $user_account_page;
+                $data_tokens["user_account_page_title"] = $user_account_page_title;
                 $data_tokens["search_here"] = AfwLanguageHelper::translateKeyword("Search here", $lang);;
 
 
@@ -316,6 +319,7 @@ class BookingController extends AfwStepsController
                         "الموافقة على الشروط والأحكام",
                         "موافق وأستمر",
                         "عزيزي المسافر فضلا قم بقراءة الشروط والأحكام التالية بعناية ثم الموافقة عليها للإستمرار في عملية الحجز",
+                        false,
                         false
                 );
                 $this->addStep(
@@ -323,6 +327,7 @@ class BookingController extends AfwStepsController
                         "بيانات صاحب الحجز",
                         "تالي",
                         "قم بادخال بيانات صحيحة لصاحب الحجز علما وأنه سيتم استخدامها في إدارة الحجز",
+                        false,
                         false
                 );
                 $this->addStep(
@@ -330,13 +335,15 @@ class BookingController extends AfwStepsController
                         "استكمال بيانات العميل",
                         "تالي",
                         "قم بادخال بيانات صحيحة لصاحب الحجز علما وأنه سيتم استخدام رقم الجوال في جميع عمليات التأكيد أو الالغاء أو التعديل للحجز",
-                        false
+                        false,
+                        true
                 );
                 $this->addStep(
                         "seats",
                         "اختيار المقاعد",
                         "تالي",
                         "",
+                        true,
                         true
                 );
                 if ($this->withResidence($request)) {
@@ -345,15 +352,16 @@ class BookingController extends AfwStepsController
                                 "اختيار السكن",
                                 "تالي",
                                 "",
+                                true,
                                 true
                         );
                 }
 
 
-                $this->addStep("billing", "الفاتورة التفصيلية", "الدفع", "", true);
-                $this->addStep("paymode", "إختيار طريقة الدفع", "الدفع", "", true);
-                $this->addStep("payment", "بيانات الدفع", "تالي", "", true);
-                $this->addStep("ticket", "معاينة / طباعة التذكرة والعقد", "انتهى", "", true);
+                $this->addStep("billing", "الفاتورة التفصيلية", "الدفع", "", true, true);
+                $this->addStep("paymode", "إختيار طريقة الدفع", "الدفع", "", true, true);
+                $this->addStep("payment", "بيانات الدفع", "تالي", "", true, true);
+                $this->addStep("ticket", "معاينة / طباعة التذكرة والعقد", "انتهى", "", true, true);
         }
 
         public function prepareStandard(string $method)
@@ -370,19 +378,25 @@ class BookingController extends AfwStepsController
          */
         protected function getSpecialDataFromRequest(array $request, string $step_name)
         {
+                $lang = AfwLanguageHelper::getGlobalLanguage();
                 $data = $request;
                 if (!$data["date_system"]) $data["date_system"] = $data["ds"];
                 $data["travelObj"] = $travelObj = self::getTravelObject($data);
                 if ($travelObj) {
                         $data["tid"] = $travelObj->id;
                         $data["ttid"] = $travelObj->getVal("travel_template_id");
+                        /**
+                         * @var TravelTemplate $travelTemplateObj
+                         */
+                        $data["travelTemplateObj"] = $travelTemplateObj = $travelObj->het("travel_template_id");
+                        $data["fx_title"] = $fx_title = $travelTemplateObj->getFxTitle($lang);
                 }
 
 
 
                 $data["can_edit_seats_and_beds"] = in_array(
                         $step_name,
-                        ["conditions", "authenticate", "customer"]
+                        ["conditions", "authenticate"]
                 );
 
 
@@ -398,15 +412,25 @@ class BookingController extends AfwStepsController
 
                 $data["customer_origin"] = "nothing";
 
-                $customerObj = null;
+                $customerObj = $data["customerObj"] ?? null;
                 if ($bookingObj) {
                         $customerObj = $bookingObj->het("crm_customer_id");
                         if ($customerObj) $data["customer_origin"] = "صاحب الحجز";
                         else $data["customer_origin"] = "حجز بدون عميل ؟؟";
-                        $data["traveler_type_id"] = $bookingObj->getVal("traveler_type_id");
+                        $data["traveler_group_type_id"] = $bookingObj->getVal("traveler_group_type_id");
 
                         $data["travelers"] = $bookingObj->getVal("travelers_nb");
+                        $data["seats_fx_nb"] = $bookingObj->getVal("seats_fx_nb");
+                        if ($data["seats_fx_nb"] < 0) $data["seats_fx_nb"] = 0;
+                        if ($data["seats_fx_nb"] > $data["travelers"]) $data["seats_fx_nb"] = $data["travelers"];
+                        $data["seats_m_nb"] = $data["travelers"] - $data["seats_fx_nb"];
+
+
+
                         $data["booking_id"] = $bookingObj->id;
+                } else {
+                        $data["seats_fx_nb"] = $data["travelers"]; //floor(intval($data["travelers"]) / 2);
+                        $data["seats_m_nb"] = $data["travelers"] - $data["seats_fx_nb"];
                 }
 
                 if (!$customerObj) {
@@ -464,13 +488,18 @@ class BookingController extends AfwStepsController
 
                         $travelTemplateObj = $travelObj->het("travel_template_id");
 
+                        /*
                         $travelerTypeListDefault = array();
                         $travelerTypeListDefault[1] = "رجال فقط";
                         $travelerTypeListDefault[3] = "عوائل";
 
                         $travelerTypeList = $travelTemplateObj ? $travelTemplateObj->get("traveler_type_mfk") : $travelerTypeListDefault;
 
-                        $data["travelerTypeList"] = $travelerTypeList;
+                        $data["travelerTypeList"] = $travelerTypeList;*/
+
+                        $travelerGroupTypeList = TravelerGroupType::loadAll();
+
+                        $data["travelerGroupTypeList"] = $travelerGroupTypeList;
                 }
 
                 if ($this->stepEnteringRequireObject($step_name)) {
@@ -562,25 +591,25 @@ class BookingController extends AfwStepsController
         public function validateAuthenticate($request)
         {
                 // by default ok
-                $request["customer_ok"] = true;
+                $request["authenticate_ok"] = true;
 
                 // check and validate the customer                
                 $request["mobile"] = AfwFormatHelper::formatMobile($request["mobile"]);
                 if (!AfwFormatHelper::isCorrectMobileNum($request["mobile"])) {
-                        $request["customer_ok"] = false;
+                        $request["authenticate_ok"] = false;
                         $request["mobile_error"] = "رقم جوال غير صحيح";
                         $request["all_error"] .= $request["mobile_error"] . "<br>";
                 }
 
                 if ((!$request["birth_gdate"]) or (!AfwDateHelper::isCorrectGDate($request["birth_gdate"], 10, 150))) {
-                        $request["customer_ok"] = false;
+                        $request["authenticate_ok"] = false;
                         $request["birth_date_error"] = $request["birth_gdate_error"] = "الرجاء التثبت من تاريخ الميلاد : <br>\n
                                                       G:" . $request["birth_gdate"] . "<br>\n
                                                       H:" . $request["birth_date"] . "<br>\n " . $request["date_log"];
                         $request["all_error"] .= $request["birth_date_error"] . "<br>";
                 }
 
-                return array($request, $request["customer_ok"]);
+                return array($request, $request["authenticate_ok"]);
         }
 
         /**
@@ -606,6 +635,8 @@ class BookingController extends AfwStepsController
                 AfwSession::logoutCustomer();
                 AfwSession::setCustomer($customerObj->id);
                 $request["customer_id"] = $customerObj->id;
+
+                // die("rafik dbbbgggg customerObj = " . var_export($request["customerObj"], true) . " auth cust : " . var_export(AfwSession::getCustomerConnected(), true));
 
                 return $request;
         }
@@ -646,7 +677,7 @@ class BookingController extends AfwStepsController
 
                 if (!$request["customerObj"]) {
                         $request["customer_ok"] = false;
-                        $request["customer_id_error"] = "لم يتم تسجيل الدخول أو لم يتم تسجيل العميل";
+                        $request["customer_id_error"] = "انتهت الجلسة الرجاء التعريف بالعميل من جديد";
                         $request["all_error"] .= $request["customer_id_error"] . "<br>";
                 }
 
@@ -668,10 +699,10 @@ class BookingController extends AfwStepsController
                         $request["all_error"] .= $request["customer_gender_id_error_0"] . "<br>";
                 }
 
-                if (!$request["traveler_type_id"]) {
+                if (!$request["traveler_group_type_id"]) {
                         $request["customer_ok"] = false;
-                        $request["traveler_type_id_error_0"] = "نوع المسافرين حقل الزامي";
-                        $request["all_error"] .= $request["traveler_type_id_error_0"] . "<br>";
+                        $request["traveler_group_type_id_error_0"] = "مجموعة المسافرين حقل الزامي";
+                        $request["all_error"] .= $request["traveler_group_type_id_error_0"] . "<br>";
                 }
 
                 return array($request, $request["customer_ok"]);
@@ -710,24 +741,22 @@ class BookingController extends AfwStepsController
                         if (!$tid) $this->renderError("saveBookingObject -travel id lost");
                         if (!$travelers) $this->renderError("saveBookingObject -travelers nb lost");
                         if (!$beds) $this->renderError("saveBookingObject -beds nb lost");
-                        if (!$traveler_type_id) $this->renderError("saveBookingObject -traveler_type_id lost");
+                        if (!$traveler_group_type_id) $this->renderError("saveBookingObject -traveler_group_type_id lost");
 
                         // create a booking for this travel and this customer 
-                        //throw new AfwRuntimeException("traveler_type_id = $traveler_type_id");
-                        list($bookingObj, $message) = Booking::createOrUpdateBooking($tid, $customer_id, $traveler_type_id, $travelers, $beds);
+                        list($bookingObj, $message) = Booking::createOrUpdateBooking($tid, $customer_id, $traveler_group_type_id, $travelers, $beds);
                         $bookingObj->updateCustomerInfo($lang);
-                        //throw new AfwRuntimeException("traveler_type_id = $traveler_type_id, booking->ttid = ".$bookingObj->getVal("traveler_type_id")."");
+                        //throw new AfwRuntimeException("traveler_group_type_id = $traveler_group_type_id, booking->traveler_group_type_id = ".$bookingObj->getVal("traveler_group_type_id")."");
                         if ($message or (!$bookingObj)) $this->renderError("saveBookingObject : $message ");
                         $this->setObject($bookingObj);
                 } else {
                         $bookingObj->set("travelers_nb", $travelers);
                         $bookingObj->set("seats_nb", $travelers);
                         $bookingObj->set("nb_beds", $beds);
-                        $bookingObj->set("traveler_type_id", $traveler_type_id);
                         $bookingObj->commit();
 
                         $data["booking_id"] = $bookingObj->id;
-                        $data["traveler_type_id"] = $bookingObj->getVal("traveler_type_id");
+                        $data["traveler_group_type_id"] = $bookingObj->getVal("traveler_group_type_id");
                 }
 
                 // suggest for him the convenient seats depending on type of travel group
@@ -781,31 +810,48 @@ class BookingController extends AfwStepsController
         public function saveSeats(array $request)
         {
                 $bookingObj = $this->getObject($request);
+                $travelers = $request["travelers"];
+                $all_seats_booked = 0;
                 if (!$bookingObj) $this->renderError("saveSeats fail no booking object : how to save without booking object");
                 for ($busNum = 1; $busNum <= $this->busMax(); $busNum++) {
                         $old_seats_bus = trim($bookingObj->getVal("seats_bus$busNum"), "-");
                         $new_seats_bus = trim($request["seats_bus$busNum"], "-");
                         if ($old_seats_bus != $new_seats_bus) {
+                                /**
+                                 * @var TRavelBus $busObj
+                                 */
                                 $busObj = $bookingObj->het("travel_bus$busNum" . "_id");
                                 if ($busObj) {
-                                        list($seats_bkng_information, $seats_bkng_warning, $new_seats_bus) = $busObj->applySeatsBooking($bookingObj->id, $new_seats_bus, $busNum, $travelersList = array());
+                                        list($seats_bkng_information, $seats_bkng_error, $bus_seats_really_booked) = $busObj->applySeatsBooking($bookingObj->id, $new_seats_bus, $busNum, $travelersList = array());
                                         // if($seats_bkng_information) AfwSession::pushInformation($seats_bkng_information);
-                                        if ($seats_bkng_warning) {
-                                                $request["seats_bus${busNum}_error"] = $seats_bkng_warning;
-                                                $request["all_error"] .= $seats_bkng_warning . "<br>";
+                                        if ($seats_bkng_error) {
+                                                $request["seats_bus${busNum}_error"] = $seats_bkng_error;
+                                                $request["all_error"] .= $seats_bkng_error . "<br>";
                                         }
                                 } else {
-                                        $new_seats_bus = "";
+                                        $$bus_seats_really_booked = "";
+                                        $seats_bkng_error = "";
+                                        if ($busNum == 1) {
+                                                $this->renderError("saveSeats failed : bus object missed : bus$busNum is empty");
+                                        }
                                 }
 
 
-                                $bookingObj->set("seats_bus$busNum", $new_seats_bus);
-                                $bookingObj->commit();
 
-                                if (($busNum == 1) and (!$busObj)) {
-                                        $this->renderError("saveSeats fail bus object missed : bus$busNum is empty");
-                                }
+
+                                $bookingObj->set("seats_bus$busNum", $bus_seats_really_booked);
+                        } else {
+                                $bus_seats_really_booked = $new_seats_bus;
                         }
+
+                        if ($bus_seats_really_booked) {
+                                $all_seats_booked += count(explode("-", $bus_seats_really_booked));
+                        }
+                }
+                $bookingObj->commit();
+
+                if ($all_seats_booked != $travelers) {
+                        $request["all_error"] .= "عدد المقاعد المطلوبة $travelers وعدد المقاعد المحجوزة $all_seats_booked يختلفان<br>";
                 }
                 $request["booking_id"] = $bookingObj->id;
 
@@ -826,7 +872,7 @@ class BookingController extends AfwStepsController
                 $custObj = $bookingObj->het("crm_customer_id");
                 if ($bookingObj) {
                         $data["step_infos"]["رقم الحجز"] = $bookingObj->id;
-                        $data["step_infos"]["نوع المسافر"] = $bookingObj->decode("traveler_type_id");
+                        $data["step_infos"]["مجموعة المسافرين"] = $bookingObj->decode("traveler_group_type_id");
                         $total_amount = $bookingObj->myTotalAmount();
                         if ($total_amount) {
                                 $data["step_infos"]["قيمة التذكرة"] = $total_amount . " ريال";

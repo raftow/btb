@@ -488,8 +488,9 @@ class Travel extends BtbObject
                                 } else $seats_bus = "-";
                         } else $seats_bus = "-";
                         $bus_name = $travelBusItem->getNodeDisplay($lang);
+                        $nb_rows = $travelBusItem->getMaxRows();
                         $html_bus_sel = "    <div class='bus_sel bus_sel_$bus_num $active'>$bus_name</div>";
-                        $bus_div = $travelBusItem->calcFrontBusDiv('value', $seats_bus, $booking_id, $can_edit, $travelers);
+                        $bus_div = $travelBusItem->calcFrontBusDiv('value', $seats_bus, $booking_id, $can_edit, $travelers, true, 37, 37, 3, 3, 45, $nb_rows);
                         $html_bus_div_list .= "    <div class='cssgroup_pct_$pct bus_sel_div bus_div_$bus_num $hidden_bus'>$html_bus_sel $bus_div</div>";
                         // $hidden_bus = "hidden_bus";
                         // $active = "";
@@ -1409,7 +1410,7 @@ class Travel extends BtbObject
                 return $public_sakan_prices[$room_size];
         }
 
-        public function getSakanPricesOptions($nb_beds, $traveler_type, $city_id)
+        public function getSakanPricesOptions(int $nb_beds, int $traveler_type, int $city_id)
         {
                 // العوائل لهم فقط اقل شيء غرفة سريرين
                 if (($traveler_type != 1) and ($nb_beds < 2)) $nb_beds = 2;
@@ -2510,17 +2511,13 @@ class Travel extends BtbObject
                         //@todo we need here a short name
                         $branch_name = $companyObj->name;
                         $work_branch_id = $companyObj->id;
-                        if ($companyObj->isBranch()) $companyObj = $companyObj->het("parent_id");
-                        if ($companyObj) $orgunitObj = $companyObj->het("orgunit_id");
+                        $crm_code = $companyObj->getCrmCode();
                 }
 
-                if (!$orgunitObj) {
+                if (!$crm_code) {
                         $return = "<img src=\"../btb/pic/logo-company-none.png\" alt=\"\" style=\"margin-top:5px;height: ${height}px;\">"; // border-radius: 40%;
                 } else {
-                        $crm_code = $orgunitObj->getVal("crm_code");
-                        if (!$crm_code) $crm_code = $orgunitObj->getVal("hrm_code");
-                        if (!$crm_code) "choose_crm_code_for_your_company";
-                        $return = "<img src=\"../btb/pic/logo-company-$crm_code.png\" alt=\"\" style=\"margin-top:5px;height: ${height}px;\">"; // border-radius: 40%;
+                        $return = "<img src=\"../client-bisat/logos/logo-company-$crm_code.png\" alt=\"\" style=\"margin-top:5px;height: ${height}px;\">"; // border-radius: 40%;
                 }
 
                 if ($branch_name and $showBranchName) $return .= "<div class=\"travel_company_name company-$crm_code branch-$work_branch_id\">$branch_name</div>";
@@ -2530,7 +2527,11 @@ class Travel extends BtbObject
 
         public function showTravelInfos()
         {
-                return ""; // "@todo:showTravelInfos";
+                $companyObj = $this->het("work_branch_id");
+                if (!$companyObj) return "NC";
+                $stars = $companyObj->getNbStars();
+                $stars_html = str_repeat("&starf;", $stars);
+                return "<div class='evaluation stars-$stars'>$stars_html</div>";
         }
 
         public function calcTrip01_title()
@@ -2827,7 +2828,7 @@ class Travel extends BtbObject
 
 // rafik/2020-09-21-10:30 : gorboj1 for me this is not correct way to check if bus is reserved already
 /*
-                                        $report_arr[] = "تم اختيار المركبة :  ".$cBus."  للحجز المبدئي كمركبة رقم ".$bnum;
+                                        $report_arr[] = "تم اختيار المر كبة :  ".$cBus."  للحجز المبدئي كمركبة رقم ".$bnum;
                                         
                                         // create the travel bus  
                                         $tbObj = TravelBus::loadByMainIndex($bus_company_id, $bus_id, 1, $booking_start_date, $booking_start_time, $booking_end_date, $booking_end_time,$create_obj_if_not_found=true);

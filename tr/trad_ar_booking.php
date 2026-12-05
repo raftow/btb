@@ -172,7 +172,8 @@ class BookingArTranslator
         $trad["booking"]["email11"] = "البريد الالكتروني";
         $trad["booking"]["traveler11_id"] = "المسافر 11";
         $trad["booking"]["travelers"] = "بيانات المسافرين";
-        $trad["booking"]["seats_nb"] = "عدد المقاعد في المركبة";
+        $trad["booking"]["seats_nb"] = "عدد المقاعد المحجوزة";
+        $trad["booking"]["seats_fx_nb"] = "عدد المقاعد للعوائل/النساء";
         $trad["booking"]["customer"] = "تتمة بيانات العميل";
         $trad["booking"]["customer_data"] = "بيانات العميل";
         $trad["booking"]["customer_data2"] = "بيانات العميل";

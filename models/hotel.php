@@ -273,10 +273,11 @@ class Hotel extends BtbObject
         $title_ar = "إنشاء آلي للغرف حسب المواصفات";
         $pbms["ah12yU"] = array("METHOD" => "genereRooms", "COLOR" => $color, "LABEL_AR" => $title_ar, "PUBLIC" => true, "BF-ID" => "", 'STEP' => 5);
 
+        /*
         $color = "green";
         $title_ar = "إعادة تطبيق مواصفات الأدوار";
         $pbms["asd14i"] = array("METHOD" => "applyfloorsSpecs", "COLOR" => $color, "LABEL_AR" => $title_ar, "PUBLIC" => true, "BF-ID" => "", 'STEP' => 4,);
-
+        */
 
         $color = "blue";
         $title_ar = "تحديث جدول التسعيرات";
@@ -419,6 +420,10 @@ class Hotel extends BtbObject
         $info_arr = [];
         $warnings_arr = [];
         $errors_arr = [];
+        // لا يوجد شيء اسمه غرفة سرير واحد لكن العزاب من نفس الجنس يشتركون في غرفة واحدة
+        // فان أبى فيشتري سريرين على الأقل ليأخذ غرفة منفردة
+        // وبالتالي فسرير واحد دائما متاح
+        $this->addInMfk("roombed_men", [1]);
 
         foreach ($rooms_spec_arr as $rooms_spec_item) {
             list($rooms_spec_quantity, $rooms_spec_size, $rooms_in_floors_spec) = explode(":", $rooms_spec_item);

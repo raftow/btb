@@ -10,11 +10,11 @@ class BtbBookingAfwStructure
 			$obj->DISPLAY_FIELD = "";
 
 			// $obj->ENABLE_DISPLAY_MODE_IN_QEDIT=true;
-			$obj->ORDER_BY_FIELDS = "travel_id, crm_customer_id, traveler_type_id";
+			$obj->ORDER_BY_FIELDS = "travel_id, crm_customer_id, traveler_group_type_id";
 
 
 
-			$obj->UNIQUE_KEY = array('travel_id', 'crm_customer_id', 'traveler_type_id');
+			$obj->UNIQUE_KEY = array('travel_id', 'crm_customer_id', 'traveler_group_type_id');
 			$obj->editByStep = true;
 			$obj->editNbSteps = 13;
 			$obj->showQeditErrors = true;
@@ -166,7 +166,7 @@ class BtbBookingAfwStructure
 			'ANSWER' => 'FUNCTION',
 			'ANSMODULE' => 'ums',
 			'RELATION' => 'ManyToOne',
-			'READONLY' => false,
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
@@ -192,7 +192,7 @@ class BtbBookingAfwStructure
 			'REQUIRED' => true,
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
-			'READONLY' => false,
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
@@ -219,7 +219,7 @@ class BtbBookingAfwStructure
 			'FORMAT' => 'SA-MOBILE',
 			'UTF8' => false,
 			'TYPE' => 'TEXT',
-			'READONLY' => false,
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
@@ -248,7 +248,7 @@ class BtbBookingAfwStructure
 			'FUNCTION_COL_NAME' => 'gender_id',
 			'DEFAUT' => 1,
 			'RELATION' => 'ManyToOne',
-			'READONLY' => false,
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
@@ -294,6 +294,30 @@ class BtbBookingAfwStructure
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
 			'MANDATORY' => true,
+			'UTF8' => false,
+			'TYPE' => 'INT',
+			'READONLY' => false,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+			'ERROR-CHECK' => true,
+		),
+
+		// اللهم عونك يا رب
+		'seats_fx_nb' => array(
+			'STEP' => 1,
+			'FGROUP' => 'atravelers',
+			'SEARCH' => false,
+			'QSEARCH' => false,
+			'SHOW' => true,
+			'RETRIEVE' => false,
+			'EDIT' => true,
+			'QEDIT' => false,
+			'CSS' => 'width_pct_33',
+			'SIZE' => 32,
+			'DEAFULT' => 0,
+			'MAXLENGTH' => 32,
 			'UTF8' => false,
 			'TYPE' => 'INT',
 			'READONLY' => false,
@@ -372,7 +396,7 @@ class BtbBookingAfwStructure
 			'REQUIRED' => true,
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
-			'READONLY' => false,
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
@@ -396,12 +420,42 @@ class BtbBookingAfwStructure
 			'CHAR_TEMPLATE' => '',
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
-			'READONLY' => false,
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 		),
+
+		'traveler_group_type_id' => array(
+			'STEP' => 3,
+			'FGROUP' => 'ptravelers',
+			'SHORTNAME' => 'group_type',
+			'SEARCH' => false,
+			'QSEARCH' => false,
+			'SHOW' => true,
+			'RETRIEVE' => false,
+			'EDIT' => true,
+			'QEDIT' => false,
+			'CSS' => 'width_pct_100',
+			'SIZE' => 32,
+			'MAXLENGTH' => 32,
+			'REQUIRED' => true,
+			'UTF8' => false,
+			'DEFAUT' => 1,
+			'TYPE' => 'FK',
+			'ANSWER' => 'traveler_group_type',
+			'ANSMODULE' => 'btb',
+			'RELATION' => 'ManyToOne',
+			'READONLY' => true,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+
+			'ERROR-CHECK' => true,
+		),
+
 
 		'conditions' => array(
 			'STEP' => 13,
@@ -454,34 +508,6 @@ class BtbBookingAfwStructure
 			'ERROR-CHECK' => true,
 		),
 
-		'traveler_group_type_id' => array(
-			'STEP' => 3,
-			'FGROUP' => 'ptravelers',
-			'SHORTNAME' => 'group_type',
-			'SEARCH' => false,
-			'QSEARCH' => false,
-			'SHOW' => true,
-			'RETRIEVE' => false,
-			'EDIT' => true,
-			'QEDIT' => false,
-			'CSS' => 'width_pct_100',
-			'SIZE' => 32,
-			'MAXLENGTH' => 32,
-			'REQUIRED' => true,
-			'UTF8' => false,
-			'DEFAUT' => 1,
-			'TYPE' => 'FK',
-			'ANSWER' => 'traveler_group_type',
-			'ANSMODULE' => 'btb',
-			'RELATION' => 'ManyToOne',
-			'READONLY' => false,
-			'SEARCH-BY-ONE' => false,
-			'DISPLAY' => true,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-
-			'ERROR-CHECK' => true,
-		),
 
 		'group_num' => array(
 			'STEP' => 3,
@@ -509,6 +535,7 @@ class BtbBookingAfwStructure
 			'ERROR-CHECK' => true,
 		),
 
+		/*
 		'traveler_type_id' => array(
 			'STEP' => 3,
 			'FGROUP' => 'ptravelers',
@@ -536,7 +563,7 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 			'MANDATORY' => true,
 			'ERROR-CHECK' => true,
-		),
+		),*/
 
 		'work_branch_id' => array(
 			'SHORTNAME' => 'branch',

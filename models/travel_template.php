@@ -357,9 +357,79 @@ class TravelTemplate extends BtbObject
             'STEP' => 10
         );
 
+        //multi-travel-type
+        $color = "red";
+        $title_ar = "ترتيب المقاعد بدون فصل";
+        $pbms["mxt456"] = array(
+            "METHOD" => "seatsMixed",
+            "COLOR" => $color,
+            "LABEL_AR" => $title_ar,
+            "PUBLIC" => true,
+            "BF-ID" => "",
+            'STEP' => 3
+        );
+        $color = "blue";
+        $title_ar = "ترتيب المقاعد مع فصل الرجال عن النساء";
+        $pbms["mfs456"] = array(
+            "METHOD" => "seatsMFSeparation",
+            "COLOR" => $color,
+            "LABEL_AR" => $title_ar,
+            "PUBLIC" => true,
+            "BF-ID" => "",
+            'STEP' => 3
+        );
+        $color = "green";
+        $title_ar = "ترتيب المقاعد مع فصل الرجال عن العوائل";
+        $pbms["mxs456"] = array(
+            "METHOD" => "seatsMXSeparation",
+            "COLOR" => $color,
+            "LABEL_AR" => $title_ar,
+            "PUBLIC" => true,
+            "BF-ID" => "",
+            'STEP' => 3
+        );
+        //multi-travel-type
+
+
+
 
         return $pbms;
     }
+
+    public function seatsMixed($lang = 'ar')
+    {
+        $this->set("traveler_type_mfk", ",5,");
+        $this->commit();
+
+        return ["", "تم ترتيب المقاعد بدون فصل"];
+    }
+
+    public function seatsMFSeparation($lang = 'ar')
+    {
+        $this->set("traveler_type_mfk", ",1,2,");
+        $this->commit();
+
+        return ["", "تم ترتيب المقاعد مع فصل الرجال عن النساء"];
+    }
+
+    public function seatsMXSeparation($lang = 'ar')
+    {
+        $this->set("traveler_type_mfk", ",1,3,");
+        $this->commit();
+
+        return ["", "تم ترتيب المقاعد مع فصل الرجال عن العوائل"];
+    }
+
+
+    public function getFxTitle($lang = 'ar')
+    {
+        if ($this->mfkContain("traveler_type_mfk", 3)) return "عوائل";
+        if ($this->mfkContain("traveler_type_mfk", 2)) return "نساء";
+        return "المسافرين";
+    }
+
+
+
 
     public function myWeekPeriod()
     {
@@ -1540,7 +1610,7 @@ class TravelTemplate extends BtbObject
 
 
             if ($bus) {
-                //$log_arr[] = "تم اختيار المركبة ". $bus;
+                //$log_arr[] = "تم اختيار المر كبة ". $bus;
                 if (!$bus->sureIs("reel")) {
 
                     $log_arr[] = "حالة خطأ الباص رقم  " . $bus_num . "رغم كونها مجرد مثال ليست مركبة حقيقية تم إدرجها في برنامج الرحلة";

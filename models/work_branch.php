@@ -814,6 +814,20 @@ class WorkBranch extends BtbObject
                         );
 
                         $color = "blue";
+                        $title_ar = "نسخ إعدادات الأسعار من الشركة الأم";
+                        $pbms["hpr18t"] = array(
+                            "METHOD" => "importParentPricesConfig",
+                            "COLOR" => $color,
+                            "LABEL_AR" => $title_ar,
+                            "PUBLIC" => true,
+                            "BF-ID" => "",
+                            "HZM-SIZE" => 12,
+                            "STEP" => 10,
+                        );
+
+
+
+                        $color = "blue";
                         $title_ar = "تحديث اسطول المركبات";
                         $pbms["hw8ty5"] = array(
                             "METHOD" => "updateOstool",
@@ -1447,18 +1461,51 @@ class WorkBranch extends BtbObject
     }
 
 
+    public function importParentPricesConfig($lang = "ar")
+    {
+        $err_arr = [];
+        $inf_arr = [];
+        $war_arr = [];
+
+        $companyParentObj = $this->het("parent_id");
+
+        if (!$companyParentObj) {
+            $err_arr[] = "No parent company for this company";
+        } else {
+            list($exists, $updated, $inserted) =
+                AfwDataMigrator::copyDetailsFromSourceToDestination($companyParentObj, $this, "yperiodList", "work_branch_id", "Yperiod", true);
+            $inf_arr[] = "Year Period List : $exists exists, $updated updated, $inserted inserted";
+
+            list($exists, $updated, $inserted) =
+                AfwDataMigrator::copyDetailsFromSourceToDestination($companyParentObj, $this, "workBenifitList", "work_branch_id", "WorkBenifit", true);
+            $inf_arr[] = "Work Benifit List : $exists exists, $updated updated, $inserted inserted";
+
+            list($exists, $updated, $inserted) =
+                AfwDataMigrator::copyDetailsFromSourceToDestination($companyParentObj, $this, "branchSeatPriceList", "work_branch_id", "BranchSeatPrice", true);
+            $inf_arr[] = "Branch Seat Price List : $exists exists, $updated updated, $inserted inserted";
+        }
+
+
+
+
+        // throw new AfwRuntimeException(var_export($inf_arr,true));
+        return AfwFormatHelper::pbm_result($err_arr, $inf_arr, $war_arr, $sep = "<br>\n");
+    }
+
+
+
     public function importDefaultBusTemplates($lang = "ar")
     {
         list($err_arr, $inf_arr) = BusTemplate::importDefaultBusTemplatesTo($this->id, $lang);
         // throw new AfwRuntimeException(var_export($inf_arr,true));
-        return AfwFormatHelper::pbm_result($err_arr, $inf_arr, $sep = "<br>\n");
+        return AfwFormatHelper::pbm_result($err_arr, $inf_arr, null, $sep = "<br>\n");
     }
 
     public function moveTravelsToNewStatus($lang = "ar")
     {
         list($err_arr, $inf_arr) = TravelService::moveTravelsToNewStatus(null, $this, $managed_status = array(10 => true, 20 => true, 30 => true, 40 => true, 50 => true, 60 => true, 70 => true, 80 => true,));
         // throw new AfwRuntimeException(var_export($inf_arr,true));
-        return AfwFormatHelper::pbm_result($err_arr, $inf_arr, $sep = "<br>\n");
+        return AfwFormatHelper::pbm_result($err_arr, $inf_arr, null, $sep = "<br>\n");
     }
 
 
@@ -1536,5 +1583,31 @@ class WorkBranch extends BtbObject
     {
         // return false;
         return $this->isListObjectEasyAttributeNotOptim($attribute);
+    }
+
+    public function getCrmCode()
+    {
+        $crm_code = $this->getVal("company_code");
+        if (!$crm_code) {
+            $orgunitObj = $this->het("orgunit_id");
+            $crm_code = $orgunitObj->getVal("crm_code");
+        }
+
+        if (!$crm_code) {
+            $companyParentObj = $this->het("parent_id");
+            if ($companyParentObj) $crm_code = $companyParentObj->getCrmCode();
+        }
+
+
+        return $crm_code;
+    }
+
+
+    public function getNbStars()
+    {
+        // @todo calculated from customer satisfaction survey participation + other critreas as respecting BISAT rules, pay ontime, updates ontime etc....
+        if ($this->id == 1) return 5;
+        if ($this->id == 2) return 5;
+        return $this->id % 4 + 1;
     }
 }

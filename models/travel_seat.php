@@ -25,13 +25,14 @@ class TravelSeat extends BtbObject
         BtbTravelSeatAfwStructure::initInstance($this);
     }
 
-    public function getBookedTypeSeat()
+    /*
+    public function getBook edTypeSeat()
     {
         $bookingObj = $this->het("booking_id");
-        if ($bookingObj) return $bookingObj->getTravelerTypeSeat();
+        if ($bookingObj) return $bookingObj->getTravel erTypeSeat();
 
         return "";
-    }
+    }*/
 
 
     /**
@@ -45,7 +46,7 @@ class TravelSeat extends BtbObject
         below is too much complex, we will do more simple
         // if there's booking put the type of travelers of this booking
         $bookingObj = $this->het("booking_id");
-        if ($bookingObj) return $bookingObj->getTravelerTypeSeat();
+        if ($bookingObj) return $bookingObj->getTravele rTypeSeat();
 
         // if no booking on this travel seat : find out from travel policy and following criterea :
         // 1. wanted seat type

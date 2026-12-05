@@ -7,16 +7,20 @@
  * @var string $idn_readonly
  * @var string $mobile_readonly
  * @var string $idn
+ * @var string $fx_title
  * 
  * 
  * @var array $cityList
  * @var array $data
  * @var array $genderList
- * @var array $travelerTypeList
+ * @var array $travelerGroupTypeList
  * 
  * @var int $customer_gender_id
  * @var int $city_id
- * @var int $traveler_type_id
+ * @var int $traveler_group_type_id
+ * 
+ * @var int $seats_fx_nb
+ * @var int $seats_m_nb
  */
 
 ?>
@@ -73,15 +77,15 @@
                 </div>
                 <!-- fg-last_name_ar -->
 
-                <!-- fg-traveler_type_id -->
-                <div id="fg-traveler_type_id" class="attrib-traveler_type_id form-group width_pct_100 ">
-                        <label for="traveler_type_id" class="hzm_label hzm_data_traveler_type_id label_required">نوع المسافرين :
+                <!-- fg-traveler_group_type_id -->
+                <div id="fg-traveler_group_type_id" class="attrib-traveler_group_type_id form-group width_pct_100 ">
+                        <label for="traveler_group_type_id" class="hzm_label hzm_data_traveler_group_type_id label_required">مجموعة المسافرين :
                         </label>
                         <?php echo AfwInputHelper::picture_dropdown(
-                                $travelerTypeList,
-                                "traveler_type_id",
-                                $selected = array($traveler_type_id),
-                                "traveler_type_id",
+                                $travelerGroupTypeList,
+                                "traveler_group_type_id",
+                                $selected = array($traveler_group_type_id),
+                                "traveler_group_type_id",
                                 $data_images = false, // no drop dwon pictures
                                 $select_width = 0, // means auto
                                 $select_css = "form-control",
@@ -91,7 +95,96 @@
                                 $required = true // but required
                         ); ?>
                 </div>
-                <!-- fg-traveler_type_id -->
+                <!-- fg-traveler_group_type_id -->
+
+                <!-- fg-mfx -->
+                <div id="fg-mfx" class="attrib-mfx form-group width_pct_100 ">
+                        <div class="col big people small mfx seats-count-component search">
+                                <div class="col date small">
+                                        <div class="input-field">
+                                                <label>
+                                                        <i class="material-icons">male</i> عدد المقاعد رجال
+                                                </label>
+                                                <div class="seat-selector-default search">
+                                                        <button type="button" class="nb_m_inc_btn" id="nb_m_inc_btn">
+                                                                <i class="material-icons">add</i>
+                                                        </button>
+                                                        <span name="span_nb_m" id="span_nb_m"><?php echo $seats_m_nb ?>
+                                                        </span>
+                                                        <button type="button" class="nb_m_dec_btn" id="nb_m_dec_btn">
+                                                                <i class="material-icons">remove</i>
+                                                        </button>
+                                                </div>
+                                        </div>
+                                </div>
+                                <div class="col date small">
+                                        <div class="input-field">
+                                                <label>
+                                                        <i class="material-icons">female</i>عدد المقاعد <?php echo $fx_title  ?>
+                                                </label>
+                                                <div class="seat-selector-default search">
+                                                        <button type="button" class="nb_fx_inc_btn" id="nb_fx_inc_btn">
+                                                                <i class="material-icons">add</i>
+                                                        </button>
+                                                        <span name="span_nb_fx" id="span_nb_fx"><?php echo $seats_fx_nb ?>
+                                                        </span>
+                                                        <button type="button" class="nb_fx_dec_btn" id="nb_fx_dec_btn">
+                                                                <i class="material-icons">remove</i>
+                                                        </button>
+                                                </div>
+                                        </div>
+                                </div>
+                        </div>
+                </div>
+                <script>
+                        function set_seats_m_nb(newval) {
+                                travelers = parseInt($("#travelers").val());
+                                if (newval > travelers) newval = travelers;
+                                if (newval < 0) newval = 0;
+                                $("#seats_m_nb").val(newval);
+                                $("#span_nb_m").text(newval);
+
+                                fx_val = travelers - newval;
+                                $("#seats_fx_nb").val(fx_val);
+                                $("#span_nb_fx").text(fx_val);
+                        }
+
+                        function set_seats_fx_nb(newval) {
+                                travelers = parseInt($("#travelers").val());
+                                if (newval > travelers) newval = travelers;
+                                if (newval < 0) newval = 0;
+                                $("#seats_fx_nb").val(newval);
+                                $("#span_nb_fx").text(newval);
+
+                                m_val = travelers - newval;
+                                $("#seats_m_nb").val(m_val);
+                                $("#span_nb_m").text(m_val);
+                        }
+
+
+                        $(document).ready(function() {
+                                $("#nb_m_dec_btn").click(function() {
+                                        newval = parseInt($("#seats_m_nb").val()) - 1;
+                                        set_seats_m_nb(newval);
+                                });
+
+                                $("#nb_m_inc_btn").click(function() {
+                                        newval = parseInt($("#seats_m_nb").val()) + 1;
+                                        set_seats_m_nb(newval);
+                                });
+
+                                $("#nb_fx_dec_btn").click(function() {
+                                        newval = parseInt($("#seats_fx_nb").val()) - 1;
+                                        set_seats_fx_nb(newval);
+                                });
+
+                                $("#nb_fx_inc_btn").click(function() {
+                                        newval = parseInt($("#seats_fx_nb").val()) + 1;
+                                        set_seats_fx_nb(newval);
+                                });
+                        });
+                </script>
+                <!-- fg-mfx -->
 
                 <!-- fg-ref_num -->
                 <div id="fg-ref_num" class="attrib-ref_num form-group width_pct_100 ">

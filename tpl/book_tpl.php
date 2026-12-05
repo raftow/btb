@@ -18,6 +18,8 @@ $ttid = $travelObj->getVal("travel_template_id");
                                 <input type="hidden" name="beds" id="beds" value="<?php echo $beds ?>">
                                 <input type="hidden" name="ds" id="ds" value="<?php echo $ds ?>">
                                 <input type="hidden" name="travelers" id="travelers" value="<?php echo $travelers ?>">
+                                <input type="hidden" name="seats_m_nb" id="seats_m_nb" value="<?php echo $seats_m_nb ?>">
+                                <input type="hidden" name="seats_fx_nb" id="seats_fx_nb" value="<?php echo $seats_fx_nb ?>">
                                 <input type="hidden" name="customer_id" id="customer_id" value="<?php echo $customer_id ?>">
                                 <input type="hidden" name="booking_id" id="booking_id" value="<?php echo $booking_id ?>">
 

@@ -2431,6 +2431,12 @@ div.hzm_data.hzm_data_hotelPricingList td {
     }
 }
 
+span.centered.sysswitch {
+    width: 24%;
+    margin-left: 38%;
+    margin-right: 38%;
+}
+
 span.sysswitch {
     padding: 3px 8px;
     color: #627380;
@@ -7445,4 +7451,38 @@ a#switch_customer {
     height: 42px;
     margin-top: -12px;
     font-weight: normal !important;
+}
+
+.evaluation.stars-1 {
+    color: #c01010;
+}
+
+.evaluation.stars-2 {
+    color: #ff0000;
+}
+
+.evaluation.stars-3 {
+    color: #ff7f27;
+}
+
+.evaluation.stars-4 {
+    color: #0884ba;
+}
+
+.evaluation.stars-5 {
+    color: #b0ae07;
+}
+
+.mfx>.col.date.small {
+    width: 48%;
+    float: right;
+    margin-left: 2%;
+}
+
+.col.big.mfx.seats-count-component.search {
+    width: 100%;
+}
+
+.grid tr th.th-description {
+    width: 25% !important;
 }

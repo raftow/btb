@@ -58,17 +58,17 @@ class Booking extends BtbObject
                 else return array();
         }
 
-        public static function loadByMainIndex(int $travel_id, int $crm_customer_id, int $traveler_type_id, bool $create_obj_if_not_found = false)
+        public static function loadByMainIndex(int $travel_id, int $crm_customer_id, int $traveler_group_type_id, bool $create_obj_if_not_found = false)
         {
                 if (!$travel_id) throw new AfwRuntimeException("loadByMainIndex : travel_id is mandatory field");
                 if (!$crm_customer_id) throw new AfwRuntimeException("loadByMainIndex : crm_customer_id is mandatory field");
-                if (!$traveler_type_id) throw new AfwRuntimeException("loadByMainIndex : traveler_type_id is mandatory field");
+                if (!$traveler_group_type_id) throw new AfwRuntimeException("loadByMainIndex : traveler_group_type_id is mandatory field");
 
 
                 $obj = new Booking();
                 $obj->select("travel_id", $travel_id);
                 $obj->select("crm_customer_id", $crm_customer_id);
-                $obj->select("traveler_type_id", $traveler_type_id);
+                $obj->select("traveler_group_type_id", $traveler_group_type_id);
 
                 if ($obj->load()) {
                         if ($create_obj_if_not_found) $obj->activate();
@@ -76,7 +76,7 @@ class Booking extends BtbObject
                 } elseif ($create_obj_if_not_found) {
                         $obj->set("travel_id", $travel_id);
                         $obj->set("crm_customer_id", $crm_customer_id);
-                        $obj->set("traveler_type_id", $traveler_type_id);
+                        $obj->set("traveler_group_type_id", $traveler_group_type_id);
 
                         $obj->insertNew();
                         if (!$obj->id) return null; // means beforeInsert rejected insert operation
@@ -85,48 +85,13 @@ class Booking extends BtbObject
                 } else return null;
         }
 
-        /*
-        public static function loadByOldIndex($travel_id, $idn_type_id, $idn, $mobile, $traveler_type_id, $create_obj_if_not_found = false)
-        {
-                $obj = new Booking();
-                if (!$travel_id) throw new RuntimeException("loadByMainIndex : travel_id is mandatory field");
-                if (!$idn_type_id) throw new RuntimeException("loadByMainIndex : idn_type_id is mandatory field");
-                if (!$idn) throw new RuntimeException("loadByMainIndex : idn is mandatory field");
-                if (!$mobile) throw new RuntimeException("loadByMainIndex : mobile is mandatory field");
-                if (!$traveler_type_id) throw new RuntimeException("loadByMainIndex : traveler_type_id is mandatory field");
-
-
-                $obj->select("travel_id", $travel_id);
-                $obj->select("idn_type_id", $idn_type_id);
-                $obj->select("idn", $idn);
-                $obj->select("mobile", $mobile);
-                $obj->select("traveler_type_id", $traveler_type_id);
-
-                if ($obj->load()) {
-                        if ($create_obj_if_not_found) $obj->activate();
-                        return $obj;
-                } elseif ($create_obj_if_not_found) {
-
-                        $obj->set("travel_id", $travel_id);
-                        $obj->set("idn_type_id", $idn_type_id);
-                        $obj->set("idn", $idn);
-                        $obj->set("mobile", $mobile);
-
-
-
-                        $obj->insert();
-                        $obj->is_new = true;
-                        return $obj;
-                } else return null;
-        }*/
-
-        public static function createOrUpdateBooking(int $travel_id, int $crm_customer_id, int $traveler_type_id, int $travelers_nb, int $beds_nb)
+        public static function createOrUpdateBooking(int $travel_id, int $crm_customer_id, int $traveler_group_type_id, int $travelers_nb, int $beds_nb, $group_num = 1)
         {
                 if (!$travel_id) throw new RuntimeException("loadByMainIndex : travel_id is mandatory field");
                 if (!$crm_customer_id) throw new RuntimeException("loadByMainIndex : crm_customer_id is mandatory field");
 
                 $customerObj = CrmCustomer::loadById($crm_customer_id);
-                $bookingObj = self::loadByMainIndex($travel_id, $customerObj->id, $traveler_type_id, $create_obj_if_not_found = true);
+                $bookingObj = self::loadByMainIndex($travel_id, $customerObj->id, $traveler_group_type_id, $create_obj_if_not_found = true);
 
                 $bookingObj->set("customer_gender_id", $customerObj->valGender_id());
                 $bookingObj->set("crm_customer_id", $customerObj->id);
@@ -136,14 +101,6 @@ class Booking extends BtbObject
                 $bookingObj->set("travelers_nb", $travelers_nb);
                 $bookingObj->set("seats_nb", $travelers_nb);
                 $bookingObj->set("nb_beds", $beds_nb);
-
-                if ($traveler_type_id == 1) $traveler_group_type_id = 3;
-                else if ($traveler_type_id == 3) $traveler_group_type_id = 1;
-                else $traveler_group_type_id = $traveler_type_id;
-
-                $group_num = 1;
-                $bookingObj->set("traveler_type_id", $traveler_type_id);
-                $bookingObj->set("traveler_group_type_id", $traveler_group_type_id);
                 $bookingObj->set("group_num", $group_num);
 
                 $bookingObj->commit();
@@ -858,8 +815,7 @@ class Booking extends BtbObject
                         $this->set("status_date", date("Y-m-d H:i:s"));
                 }
 
-                if ($fields_updated["seats_nb"] or $fields_updated["travelers_nb"]) {
-                        $seats_nb = intval($this->getVal("seats_nb"));
+                if ($fields_updated["seats_fx_nb"] or $fields_updated["seats_nb"] or $fields_updated["travelers_nb"]) {
                         // @todo : option_one_seat_by_traveler_activated to add to travel_template and work_branch (heritage)
                         $option_one_seat_by_traveler_activated = false;
 
@@ -867,9 +823,21 @@ class Booking extends BtbObject
                         // بحسب قوانين البلد يتم الاعلام عن أي مسافر أو لا ولا كان رضيعا لا يحتاج مقعد
                         $option_decalre_any_traveler_activated = true;
 
+                        $seats_nb = intval($this->getVal("seats_nb"));
                         if (($seats_nb <= 0) or ($seats_nb > $travelers_nb) or (($seats_nb != $travelers_nb) and $option_one_seat_by_traveler_activated and (!$option_decalre_any_traveler_activated))) {
-                                $this->set("seats_nb", $travelers_nb);
+                                $seats_nb = $travelers_nb;
                         }
+
+                        $seats_fx_nb = intval($this->getVal("seats_fx_nb"));
+                        if ($seats_fx_nb < 0) $seats_fx_nb = 0;
+                        if ($seats_fx_nb > $seats_nb) $seats_fx_nb = $seats_nb;
+
+
+
+
+
+                        $this->set("seats_nb", $seats_nb);
+                        $this->set("seats_fx_nb", $seats_fx_nb);
 
                         $this->set("status_date", date("Y-m-d H:i:s"));
                 }
@@ -939,9 +907,10 @@ class Booking extends BtbObject
                 //throw new AfwRuntimeException("debugg rafik : ".var_export($fields_updated,true));
                 if (isset($fields_updated["seats_nb"]) or $fields_updated["nb_to_gether"]) {
                         list($bus_errors, $bus_infos) = $this->updateBuses($lang, false);
+                        /*
                         if ($bus_errors) AfwSession::pushWarning($bus_errors);
                         elseif ($bus_infos) AfwSession::pushInformation($bus_infos);
-                        else AfwSession::pushSuccess("تم تحديث المركبة بنجاح");
+                        else AfwSession::pushSuccess("تم تحديث المركبة بنجاح");*/
 
 
                         $this->set("discount", 0);
@@ -1766,8 +1735,7 @@ class Booking extends BtbObject
                 $infos_arr[] = "تم انشاء سطر حساب $desc ";
 
 
-
-                $test_period = false;
+                $test_period = true;
                 if ($test_period) {
                         $pct_discount_booking_fees = 100;
                         $reason_discount_booking_fees = "فترة تجريبية مجانية";
@@ -2106,12 +2074,14 @@ class Booking extends BtbObject
                 return $this->calc_bookHotel(3);
         }
 
-        public function getTravelerTypeSeat()
+        /*
+        public function getTravel erTypeSeat()
         {
-                $seatTypeObj = $this->het("traveler_type_id");
+                
+                $seatTypeObj = $this->het("travele r_type_id");
                 if ($seatTypeObj) return $seatTypeObj->getSeatTypeCode();
                 return "error_unknown_seat_type";
-        }
+        }*/
 
         public function getTripsCount()
         {
@@ -2236,11 +2206,15 @@ class Booking extends BtbObject
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 $hotel_id = $hotelObj->id;
+                /**
+                 * @var Travel $travelObj
+                 */
                 $travelObj = $this->het("travel_id");
-                $traveler_type_id = $this->getVal("traveler_type_id");
+
                 if (!$travelObj) return "Error no travel object for this booking. contact your administrator";
                 $trip_option = $this->getVal("trip${trip}_option");
-                $options = $travelObj->getSakanPricesOptions($this->nb_beds, $traveler_type_id, $this->getVal("city${trip}_id"));
+                $traveler_type = ($this->getVal("seats_fx_nb") > 0) ? 3 : 1;
+                $options = $travelObj->getSakanPricesOptions($this->nb_beds, $traveler_type, $this->getVal("city${trip}_id"));
                 $html = "";
                 $hotelObj_disp = $hotelObj->getShortDisplay($lang);
                 $html .= "<div class='hotel_option hotel_option_title'>الرجاء إختيار نوع السكن في  $hotelObj_disp </div>";
