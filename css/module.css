@@ -65,7 +65,8 @@ h1.modal-title {
 
 .home_banner {
     background-image: none !important;
-    background-color: #def4ff !important;
+    background-color: #fff !important;
+    /*  background-color: def4ff !important; why this ?? */
     width: 100%;
     min-height: 1150px !important;
     float: right;
@@ -519,7 +520,7 @@ input.footer-input-group-field {
     border-radius: 27px 27px 10px 10px;
     padding: 10px;
     /*margin-left: 50px; */
-    margin-right: 35%;
+    /* margin-right: 35%;*/
 }
 
 @media screen and (max-width: 750px) {
@@ -634,32 +635,36 @@ span.plane.bus_seat {
 .seat_men {
     color: rgb(0, 140, 255);
     cursor: pointer;
-    border-color: rgb(0, 140, 255);
+    border-color: rgb(0, 140, 255) !important;
+    background-color: #e4f6ff !important;
 }
 
 .seat_women {
     color: rgb(226, 108, 3);
     cursor: pointer;
-    border-color: rgb(226, 108, 3);
+    border-color: rgb(226, 108, 3) !important;
+    background-color: #fff6e4 !important;
 }
 
 .seat_family {
     color: rgb(41, 160, 26);
     cursor: pointer;
-    border-color: rgb(41, 160, 26);
+    border-color: rgb(41, 160, 26) !important;
+    background-color: #ddfde1 !important;
 }
 
 .seat_all {
-    color: rgb(100, 120, 140);
+    color: rgb(130, 59, 163);
     cursor: pointer;
-    border-color: rgb(81, 104, 128);
+    border-color: rgb(130, 59, 163) !important;
+    background-color: #f1d6fd !important;
 }
 
 .seat_booking {
     background-image: url(../pic/shopping32.png);
     background-repeat: no-repeat;
-    background-size: 22px;
-    background-position: 10px;
+    background-size: 22px !important;
+    background-position: 6px !important;
 }
 
 
@@ -673,7 +678,7 @@ span.plane.bus_seat {
     text-align: left;
     padding-left: 4px;
     background-color: #a09e9e !important;
-    border-color: #898686 !important;
+    border-color: #d2d2d2 !important;
 }
 
 .seat_confirmed {
@@ -699,44 +704,44 @@ span.plane.bus_seat {
 }
 
 span.bus_seat.seat_booking.seat_all {
-    background-color: rgb(129, 150, 171);
-    color: rgb(129, 150, 171);
+    background-color: rgb(130, 59, 163) !important;
+    color: rgb(130, 59, 163);
     font-size: 2px;
 }
 
 span.bus_seat.seat_booking.seat_women {
-    background-color: rgb(255, 140, 0);
+    background-color: rgb(255, 140, 0) !important;
     color: rgb(255, 140, 0);
     font-size: 2px;
 }
 
 span.bus_seat.seat_booking.seat_men {
-    background-color: rgb(0, 140, 255);
+    background-color: rgb(0, 140, 255) !important;
     color: rgb(0, 140, 255);
     font-size: 2px;
 }
 
 span.bus_seat.seat_booking.seat_family {
-    background-color: rgb(44, 189, 22);
+    background-color: rgb(44, 189, 22) !important;
     color: rgb(44, 189, 22);
     font-size: 2px;
 }
 
 
 .seat_booked.seat_all {
-    background-color: rgb(76, 111, 147);
-    color: rgb(76, 111, 147);
+    background-color: rgb(130, 59, 163) !important;
+    color: rgb(130, 59, 163);
     font-size: 2px;
 }
 
 .seat_booked.seat_women {
-    background-color: rgb(182, 103, 13);
+    background-color: rgb(182, 103, 13) !important;
     color: rgb(182, 103, 13);
     font-size: 2px;
 }
 
 .seat_booked.seat_men {
-    background-color: rgb(0, 82, 149);
+    background-color: rgb(0, 82, 149) !important;
     color: rgb(0, 82, 149);
     font-size: 2px;
 }
@@ -746,7 +751,7 @@ span.bus_seat.seat_booking.seat_family {
 }
 
 .seat_booked.seat_family {
-    background-color: rgb(26, 89, 4);
+    background-color: rgb(26, 89, 4) !important;
     color: rgb(26, 89, 4);
     font-size: 2px;
 }
@@ -758,49 +763,49 @@ span.bus_seat.seat_booking.seat_family {
 }
 
 .seat_confirmed.seat_women {
-    background-color: rgb(182, 103, 13);
-    color: rgb(182, 103, 13);
+    background-color: rgb(182, 103, 13) !important;
+    color: rgb(182, 103, 13) !important;
     font-size: 2px;
 }
 
 .seat_confirmed.seat_men {
-    background-color: rgb(0, 82, 149);
+    background-color: rgb(0, 82, 149) !important;
     color: rgb(0, 82, 149);
     font-size: 2px;
 }
 
 .seat_confirmed.seat_family {
-    background-color: rgb(26, 89, 4);
+    background-color: rgb(26, 89, 4) !important;
     color: rgb(26, 89, 4);
     font-size: 2px;
 }
 
 .seat_confirmed_for_me.seat_all {
-    background-color: rgb(129, 150, 171);
+    background-color: rgb(129, 150, 171) !important;
     color: rgb(129, 150, 171);
     font-size: 2px;
 }
 
 .seat_confirmed_for_me.seat_women {
-    background-color: rgb(255, 140, 0);
+    background-color: rgb(255, 140, 0) !important;
     color: rgb(255, 140, 0);
     font-size: 2px;
 }
 
 .seat_confirmed_for_me.seat_men {
-    background-color: rgb(0, 140, 255);
+    background-color: rgb(0, 140, 255) !important;
     color: rgb(0, 140, 255);
     font-size: 2px;
 }
 
 .seat_confirmed_for_me.seat_family {
-    background-color: rgb(44, 189, 22);
+    background-color: rgb(44, 189, 22) !important;
     color: rgb(44, 189, 22);
     font-size: 2px;
 }
 
 .seat_rotate_rotate.seat_booked.seat_family {
-    background-color: rgb(26, 89, 4);
+    background-color: rgb(26, 89, 4) !important;
     color: rgb(26, 89, 4);
     font-size: 2px;
     background-size: 60% !important;
@@ -808,22 +813,21 @@ span.bus_seat.seat_booking.seat_family {
 
 
 
-.seat_front {
-    color: rgb(0, 140, 255);
+.seatc_front {
     cursor: pointer;
-    border-color: rgb(0, 140, 255);
+    border-style: dashed;
+    border-width: 3px !important;
 }
 
-.seat_normal {
-    color: rgb(71 67 67);
+.seatc_normal {
     cursor: pointer;
-    border-color: rgb(200 195 195);
+    border-style: solid;
+    border-width: 1px !important;
 }
 
-.seat_door {
-    color: rgb(41, 160, 26);
+.seatc_door {
     cursor: pointer;
-    border-color: rgb(41, 160, 26);
+    border-style: dotted;
 }
 
 
@@ -1509,7 +1513,6 @@ span.hzm_ro_available_seat {
     }
 
     .photo44_galery {
-        zoom: 150%;
         max-height: 392px;
         min-height: 392px;
     }
@@ -6872,6 +6875,8 @@ screen and (max-width: 1450px) {
     float: right;
 }
 
+/*
+I dont know why this, but in all cases it hide the chariot for shopping, so I remove
 .bus_seat.seat_family.seat_booking.seat_rotate_rotate {
     color: white !important;
     background-image: none !important;
@@ -6883,6 +6888,8 @@ screen and (max-width: 1450px) {
     background-image: none !important;
     font-size: 14px;
 }
+
+*/
 
 
 .travel_company_name {
@@ -7485,4 +7492,18 @@ a#switch_customer {
 
 .grid tr th.th-description {
     width: 25% !important;
+}
+
+.bus-prices {
+    float: right;
+    width: 40%;
+    margin-right: 10%;
+    margin-top: 30px;
+}
+
+.bus-categories {
+    float: right;
+    width: 40%;
+    margin-right: 10%;
+    margin-top: 30px;
 }

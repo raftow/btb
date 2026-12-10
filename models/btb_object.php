@@ -2,6 +2,7 @@
 
 class BtbObject extends AfwMomkenObject
 {
+        public static $BISAT_ORGUNIT_ID = 1;
         public function getPriceUnit($lang = 'ar')
         {
                 if ($lang == 'ar') return "ريال";
@@ -132,13 +133,13 @@ class BtbObject extends AfwMomkenObject
         public static function list_of_seat_category_men()
         {
                 $list_of_items = array();
-                $list_of_items[5] = "مقعد سرير";  //     code : BED 
-                $list_of_items[7] = "بجانب الباب";  //     code : DOOR 
-                $list_of_items[2] = "مقعد أمامي";  //     code : FRONT 
-                $list_of_items[4] = "الدرجة الذهبية";  //     code : GOLDEN 
+                $list_of_items[5] = "سرير";  //     code : BED 
+                $list_of_items[7] = "باب";  //     code : DOOR 
+                $list_of_items[2] = "أمامي";  //     code : FRONT 
+                $list_of_items[4] = "ذهبي";  //     code : GOLDEN 
                 $list_of_items[1] = "عادي";  //     code : NORMAL 
-                $list_of_items[3] = "الدرجة الفضية";  //     code : SILVER 
-                $list_of_items[6] = "بجانب النافذة";  //     code : WINDOW 
+                $list_of_items[3] = "فضي";  //     code : SILVER 
+                $list_of_items[6] = "نافذة";  //     code : WINDOW 
                 return  $list_of_items;
         }
 
@@ -277,11 +278,73 @@ class BtbObject extends AfwMomkenObject
                 $list_of_items = array();
                 $list_of_items[5] = "مقعد سرير";  //     code : BED 
                 $list_of_items[7] = "بجانب الباب";  //     code : DOOR 
-                $list_of_items[2] = "مقعد أمامي";  //     code : FRONT 
+                $list_of_items[2] = "أمامي";  //     code : FRONT 
                 $list_of_items[4] = "الدرجة الذهبية";  //     code : GOLDEN 
                 $list_of_items[1] = "عادي";  //     code : NORMAL 
                 $list_of_items[3] = "الدرجة الفضية";  //     code : SILVER 
                 $list_of_items[6] = "بجانب النافذة";  //     code : WINDOW 
+                return  $list_of_items;
+        }
+
+        public static function decode_seat_category_enum(int $seat_category_enum)
+        {
+                return self::list_of_seat_category_enum()[$seat_category_enum];
+        }
+
+        public static function code_of_seat_category(int $seat_category)
+        {
+
+                $code = "unknown";
+                if ($seat_category == 1) $code = "normal";
+                if ($seat_category == 2) $code = "front";
+                if ($seat_category == 3) $code = "silver";
+                if ($seat_category == 4) $code = "golden";
+                if ($seat_category == 5) $code = "bed";
+                if ($seat_category == 6) $code = "window";
+                if ($seat_category == 7) $code = "door";
+
+                return  $code;
+        }
+
+
+        public function getSeatCategoryCode()
+        {
+                $seat_category = intval($this->getVal("seat_category_enum"));
+                return self::code_of_seat_category($seat_category);
+        }
+
+
+        public static function getAllCategoriesCodeAndTitle($activated_categs = array())
+        {
+                $list_of_seat_category = self::list_of_seat_category_enum();
+                $all_arr = array();
+                for ($c = 1; $c <= count($list_of_seat_category); $c++) {
+                        if ((!$activated_categs) or (in_array($c, $activated_categs))) {
+                                $row_c = array();
+                                $row_c["code"] = self::code_of_seat_category($c);
+                                $row_c["title"] = $list_of_seat_category[$c];
+                                $all_arr[] = $row_c;
+                        }
+                }
+
+                return $all_arr;
+        }
+
+        public static function list_of_ad_space_owner_enum()
+        {
+                $list_of_items = array();
+                $list_of_items[1] = "المسحات الاعلانية مفتوحة لجميع الشركات";
+                $list_of_items[2] = "المسحات الاعلانية خاصة بفروعي فقط";
+
+                return  $list_of_items;
+        }
+
+        public static function list_of_programs_to_show_enum()
+        {
+                $list_of_items = array();
+                $list_of_items[1] = "اظهار برامج الشركات الأخرى";
+                $list_of_items[2] = "اظهار برامج فروعي فقط";
+
                 return  $list_of_items;
         }
 }

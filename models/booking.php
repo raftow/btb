@@ -1429,28 +1429,16 @@ class Booking extends BtbObject
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 $arrSeatsCategoriesAndPrices = array();
+
                 for ($i = 1; $i <= 3; $i++) {
                         /**
                          * @var TravelBus $travelBusObj
                          */
                         $travelBusObj = $this->het("travel_bus$i" . "_id");
                         if ($travelBusObj) {
-                                $busObjDesc = $travelBusObj->getNodeDisplay($lang);
-                                $seats_arr = explode("-", $this->getVal("seats_bus${i}"));
-                                $currentSeatsList = $travelBusObj->getMyCurrentSeats($this->getId());
+                                $seats_in_bus = $this->getVal("seats_bus${i}");
 
-
-                                foreach ($currentSeatsList as $seatItem) {
-                                        $seatItemCat = $seatItem->getVal("seat_category_enum");
-                                        $seatItemCatName = $seatItem->decode("seat_category_enum");
-                                        if (!$arrSeatsCategoriesAndPrices["b${i}s$seatItemCat"]) {
-                                                $arrSeatsCategoriesAndPrices["b${i}s$seatItemCat"] = array();
-                                                $arrSeatsCategoriesAndPrices["b${i}s$seatItemCat"]["name"] = $busObjDesc . "-" . $seatItemCatName;
-                                                $arrSeatsCategoriesAndPrices["b${i}s$seatItemCat"]["price"] = $seatItem->getVal("price");
-                                                $arrSeatsCategoriesAndPrices["b${i}s$seatItemCat"]["nb"] = 0;
-                                        }
-                                        $arrSeatsCategoriesAndPrices["b${i}s$seatItemCat"]["nb"]++;
-                                }
+                                $arrSeatsCategoriesAndPrices = $travelBusObj->getSeatsCategoriesAndPrices($i, $lang, $arrSeatsCategoriesAndPrices, $this->id);
                         }
                 }
 
@@ -1886,7 +1874,7 @@ class Booking extends BtbObject
                 else $discount_max = -100;
 
                 //throw new AfwRuntimeException("fidelity_level = $fidelity_level");
-                return array($nb_max_bed_or_seat, round((10 * $fidelity_level * $discount_max * $nb_min_bed_or_seat / $nb_max_bed_or_seat) * $fidelity_level) / 10);
+                return array($nb_max_bed_or_seat, round(10 * $fidelity_level * $discount_max * $nb_min_bed_or_seat / $nb_max_bed_or_seat) / 10); // * $fidelity_level
         }
 
         public function calcStatus($langue = "", $translate = true)

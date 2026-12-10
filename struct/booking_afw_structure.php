@@ -536,34 +536,7 @@ class BtbBookingAfwStructure
 		),
 
 		/*
-		'traveler_type_id' => array(
-			'STEP' => 3,
-			'FGROUP' => 'ptravelers',
-			'SEARCH' => true,
-			'QSEARCH' => true,
-			'SHOW' => true,
-			'RETRIEVE' => true,
-			'EDIT' => true,
-			'QEDIT' => false,
-			'CSS' => 'width_pct_50',
-			'SIZE' => 32,
-			'MAXLENGTH' => 32,
-			'REQUIRED' => true,
-			'UTF8' => false,
-			'TYPE' => 'FK',
-			'ANSWER' => 'traveler_type',
-			'ANSMODULE' => 'btb',
-			'WHERE' => "id in (1,2,3)",
-			'DEFAUT' => 3,
-			'READONLY' => false,
-			'EDIT-SHORT-LIST' => true,
-			'SEARCH-BY-ONE' => false,
-			'DISPLAY' => true,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-			'MANDATORY' => true,
-			'ERROR-CHECK' => true,
-		),*/
+		*/
 
 		'work_branch_id' => array(
 			'SHORTNAME' => 'branch',

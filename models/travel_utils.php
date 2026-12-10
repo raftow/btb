@@ -142,7 +142,7 @@ class TravelUtils extends AFWRoot
         public static function decodeSeatCategory($categ)
         {
                 if ($categ == 1) return "عادي";
-                if ($categ == 2) return "مقعد أمامي";
+                if ($categ == 2) return "أمامي";
                 if ($categ == 3) return "الدرجة الفضية";
                 if ($categ == 4) return "الدرجة الذهبية";
                 if ($categ == 5) return "مقعد سرير";

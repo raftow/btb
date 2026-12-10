@@ -88,19 +88,6 @@ class BusSeatCategory extends BtbObject
 
 
 
-    public static function list_of_seat_category_enum()
-    {
-        $list_of_items = array();
-        $list_of_items[5] = "مقعد سرير";  //     code : BED 
-        $list_of_items[7] = "بجانب الباب";  //     code : DOOR 
-        $list_of_items[2] = "مقعد أمامي";  //     code : FRONT 
-        $list_of_items[4] = "الدرجة الذهبية";  //     code : GOLDEN 
-        $list_of_items[1] = "عادي";  //     code : NORMAL 
-        $list_of_items[3] = "الدرجة الفضية";  //     code : SILVER 
-        $list_of_items[6] = "بجانب النافذة";  //     code : WINDOW 
-        $list_of_items[8] = "لم يتم انشاؤه بعد";  //     code : WINDOW 
-        return  $list_of_items;
-    }
 
 
     public static function code_of_seat_category($seat_category)
@@ -161,27 +148,12 @@ class BusSeatCategory extends BtbObject
 
     public static function getAllActivatedCategories($activated_categs = array())
     {
-        $obj = new BusSeatCategory();
-        return $obj->getAllCategoriesCodeAndTitle($activated_categs);
+        return self::getAllCategoriesCodeAndTitle($activated_categs);
     }
 
 
 
-    public static function getAllCategoriesCodeAndTitle($activated_categs = array())
-    {
-        $list_of_seat_category = self::list_of_seat_category_enum();
-        $all_arr = array();
-        for ($c = 1; $c <= count($list_of_seat_category); $c++) {
-            if ((!$activated_categs) or (in_array($c, $activated_categs))) {
-                $row_c = array();
-                $row_c["code"] = self::code_of_seat_category($c);
-                $row_c["title"] = $list_of_seat_category[$c];
-                $all_arr[] = $row_c;
-            }
-        }
 
-        return $all_arr;
-    }
 
 
 

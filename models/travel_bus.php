@@ -979,9 +979,11 @@ class TravelBus extends BtbObject
 
                 $bookingObj = null;
                 if ($booking_id) $bookingObj = Booking::loadById($booking_id);
-                if ($bookingObj) $wanted_seat_type = "family";
+                $wanted_seat_type_arr = [];
+                /*
+                if ($bookingObj) $wanted_seat_type_arr = $bookingObj->wantedSeatTypeArr();
                 elseif ($booking_ongoing) return "Error : booking ongoing but booking_id=[$booking_id] not found";
-                else $wanted_seat_type = "all";
+                else $wanted_seat_type = "all";*/
 
 
                 list($all_cols,  $empty_columns_arr) = $template->getCols();
@@ -998,6 +1000,8 @@ class TravelBus extends BtbObject
 
                 $seats_html_arr = array();
                 $curr = "ريال";
+
+
 
                 $allSeatList = $this->get("allSeatList");
 
@@ -1026,7 +1030,8 @@ class TravelBus extends BtbObject
                                                  */
                                                 $tsObj = $seatsByCodeArr[$seat_code]; //TravelSeat::loadByMainIndex($travel_bus_id, $seat_code, $create_obj_if_not_found=false);
                                                 if ($tsObj) {
-                                                        $type = $tsObj->getTypeSeat($wanted_seat_type, $nb_seats, $travelObj, $this);
+                                                        $categ = $tsObj->getSeatCategoryCode();
+                                                        $type = $tsObj->getTypeSeat($wanted_seat_type_arr, $nb_seats, $travelObj, $this);
                                                         if (!$type) $type = "family";
                                                         $attribute_width_val = $btr->getVal($attribute_width);
                                                         $attribute_length_val = $btr->getVal($attribute_length);
@@ -1078,6 +1083,7 @@ class TravelBus extends BtbObject
                                                                                 BusTemplate::getSeatHtml(
                                                                                         $seat_code,
                                                                                         $type,
+                                                                                        $categ,
                                                                                         $tsObj->whoTraveler($lang),
                                                                                         $tsObj->valPrice(),
                                                                                         $curr,
@@ -1093,18 +1099,20 @@ class TravelBus extends BtbObject
                                                                                         $show_seat,
                                                                                         $bus_num,
                                                                                         $rotate_transform,
-                                                                                        $wanted_seat_type,
+                                                                                        "",
                                                                                         $bus_type = "bus",
                                                                                         $seat_ready,
                                                                                         $seat_edit_link,
                                                                                         $top_help . " > " . $left_help . " > " . $vertical_turn_help,
-                                                                                        $tsObj->id
+                                                                                        $tsObj->id,
+                                                                                        $tsObj->getVal("booking_id")
                                                                                 );
                                                                 } else {
                                                                         list($legend_seat_class_show, $seats_html_arr[$row][$col]) =
                                                                                 BusTemplate::getSeatHtml(
                                                                                         $seat_code,
                                                                                         $type,
+                                                                                        $categ,
                                                                                         $tsObj->whoTraveler($lang),
                                                                                         $tsObj->valPrice(),
                                                                                         $curr,
@@ -1120,12 +1128,13 @@ class TravelBus extends BtbObject
                                                                                         $show_seat,
                                                                                         $bus_num,
                                                                                         $rotate_transform,
-                                                                                        $wanted_seat_type,
+                                                                                        "",
                                                                                         $bus_type = "bus",
                                                                                         $seat_ready,
                                                                                         $seat_edit_link,
                                                                                         $top_help . " > " . $left_help . " > " . $vertical_turn_help,
-                                                                                        $tsObj->id
+                                                                                        $tsObj->id,
+                                                                                        $tsObj->getVal("booking_id")
                                                                                 );
                                                                 }
                                                                 $legend_seat_class_show_arr[$legend_seat_class_show] = true;
@@ -1250,6 +1259,71 @@ class TravelBus extends BtbObject
                 if ($busObj) return $busObj->getShortDisplay($lang);
                 else return "no bus";
         }
+
+        public function calcSeatTypesTable()
+        {
+
+                $travel = $this->het("travel_id");
+                if ($travel) $templateObj = $travel->het("travel_template_id");
+                else $templateObj = null;
+                if ($templateObj) return $templateObj->calcSeatTypesTable();
+                else return "No-TravTemp";
+        }
+
+
+        public function calcPricesTable(array $seatsCategoriesAndPricesArr)
+        {
+                $this_id = $this->id;
+                $server_db_prefix = AfwSession::config('db_prefix', 'default_db_');
+                $sql_prices = "SELECT distinct seat_category_enum, price FROM $server_db_prefix" . "btb.`travel_seat` WHERE travel_bus_id = $this_id and active='Y'";
+                // $sql_inbox .= " limit 30";
+
+                $prices_data = AfwDatabase::db_recup_rows($sql_prices);
+
+
+                // die("rafik dbg seatsCategoriesAndPricesArr = " . var_export($seatsCategoriesAndPricesArr, true));
+
+
+                $html_prices_table = "
+        <table class='grid' style='border-collapse: separate !important;border-spacing: 1px 4px;'>
+                <thead>
+                        <tr>
+                                <th>نوع المقعد</th>
+                                <th>السعر</th>
+                                <th>العدد</th>
+                                <th>الاجمالي</th>
+                        </tr>
+                </thead>
+                <tbody>";
+                foreach ($prices_data as $prices_row) {
+                        $categ = $prices_row["seat_category_enum"];
+                        $categ_display = self::decode_seat_category_enum($prices_row["seat_category_enum"]);
+                        $categ_code = self::code_of_seat_category($prices_row["seat_category_enum"]);
+                        $price_value = $prices_row["price"];
+                        $price = AfwFormatHelper::formatFloat($price_value, "*.2");
+                        $nb = $seatsCategoriesAndPricesArr[$categ_code]['nb'];
+                        $categ_list_seats = $seatsCategoriesAndPricesArr[$categ_code]['list'];
+                        $price_total = AfwFormatHelper::formatFloat($nb * $price_value, "*.2");
+                        $html_prices_table .= "
+                        <tr>
+                                <td class='seatc_$categ_code'>$categ_display <!-- $categ_list_seats --></td>
+                                <td id='price_categ_$categ'>$price</td>
+                                <td id='nb_seats_categ_$categ'>$nb</td>
+                                <td id='total_categ_$categ'>$price_total</td>
+                        </tr>";
+                }
+
+
+                // <tr><td>عادي</td><td>90.00</td><td>2</td><td>180.00</td></tr>
+                $html_prices_table .= "
+                </tbody>
+        </table>";
+
+                return $html_prices_table;
+        }
+
+
+
 
         public function calcFrontBusDiv(
                 $what = 'value',
@@ -1473,7 +1547,7 @@ class TravelBus extends BtbObject
                                         $seats_html 
                                 </div>
                         </div>
-                        
+                        <!-- bus-prices-and-categories-here -->
                 </div>";
 
 
@@ -1781,7 +1855,7 @@ class TravelBus extends BtbObject
                 $tsObj = new TravelSeat();
                 $tsObj->select("travel_bus_id", $travel_bus_id);
                 if ($only_booked) $tsObj->select("booked", "Y");
-                if ($traveler_id) $tsObj->select("booking_id", $booking_id);
+                if ($booking_id) $tsObj->select("booking_id", $booking_id);
                 if ($traveler_id) $tsObj->select("traveler_id", $traveler_id);
 
                 return $tsObj->loadMany();
@@ -2541,5 +2615,31 @@ class TravelBus extends BtbObject
                 if ($attribute == "booking_needed_now") return true;
                 if ($attribute == "busDiv") return true;
                 return false;
+        }
+
+
+        public function getSeatsCategoriesAndPrices(int $busnum, $lang = 'ar', $arrSeatsCategoriesAndPrices = [], $booking_id = 0)
+        {
+                // $busObjDesc = $this->getNodeDisplay($lang);
+                // $seats_arr = explode("-", $seats_in_bus);
+                $currentSeatsList = $this->getMyCurrentSeats($booking_id);
+
+
+                foreach ($currentSeatsList as $seatItem) {
+                        $seatItemCat = $seatItem->getVal("seat_category_enum");
+                        $seatItemCatCode = BusSeat::code_of_seat_category($seatItemCat);
+                        $seatItemCatName = $seatItem->decode("seat_category_enum");
+                        if (!$arrSeatsCategoriesAndPrices[$seatItemCatCode]) {
+                                $arrSeatsCategoriesAndPrices[$seatItemCatCode] = array();
+                                $arrSeatsCategoriesAndPrices[$seatItemCatCode]["name"] = $seatItemCatName;
+                                $arrSeatsCategoriesAndPrices[$seatItemCatCode]["price"] = $seatItem->getVal("price");
+                                $arrSeatsCategoriesAndPrices[$seatItemCatCode]["nb"] = 0;
+                                $arrSeatsCategoriesAndPrices[$seatItemCatCode]["list"] = "";
+                        }
+                        $arrSeatsCategoriesAndPrices[$seatItemCatCode]["nb"]++;
+                        $arrSeatsCategoriesAndPrices[$seatItemCatCode]["list"] .= $seatItem->getVal("seat_code") . ",";
+                }
+
+                return $arrSeatsCategoriesAndPrices;
         }
 }

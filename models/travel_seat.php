@@ -35,13 +35,20 @@ class TravelSeat extends BtbObject
     }*/
 
 
+
     /**
-     * @param string $wanted_seat_type
+     * @param array $wanted_seat_type_arr
      * @param int $nb_seats
      * @param TravelBus $travelBusObj
      */
-    public function getTypeSeat($wanted_seat_type, $nb_seats, $travelObj = null, $travelBusObj = null)
+    public function getTypeSeat($wanted_seat_type_arr, $nb_seats, $travelObj = null, $travelBusObj = null)
     {
+        /**
+         * @var TravelerType $travTypeObj
+         */
+        $travTypeObj = $this->het("traveler_type_id");
+
+        return $travTypeObj->getSeatTypeCode();
         /*
         below is too much complex, we will do more simple
         // if there's booking put the type of travelers of this booking
@@ -274,7 +281,7 @@ class TravelSeat extends BtbObject
         $list_of_items = array();
         $list_of_items[5] = "مقعد سرير";  //     code : BED 
         $list_of_items[7] = "بجانب الباب";  //     code : DOOR 
-        $list_of_items[2] = "مقعد أمامي";  //     code : FRONT 
+        $list_of_items[2] = "أمامي";  //     code : FRONT 
         $list_of_items[4] = "الدرجة الذهبية";  //     code : GOLDEN 
         $list_of_items[1] = "عادي";  //     code : NORMAL 
         $list_of_items[3] = "الدرجة الفضية";  //     code : SILVER 

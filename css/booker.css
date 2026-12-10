@@ -13448,19 +13448,9 @@ div.btb_amount {
   margin-left: 2%;
 }
 
-div.trips1>.my_main_photo {
-  min-height: 450px;
-  max-height: 450px;
-}
-
-div.trips2>.my_main_photo {
-  min-height: 380px;
+div>.my_main_photo {
+  min-height: fit-content;
   max-height: 380px;
-}
-
-div.trips3>.my_main_photo {
-  min-height: 330px;
-  max-height: 330px;
 }
 
 .hotel_option.hotel_option_title {

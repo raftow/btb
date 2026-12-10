@@ -10,7 +10,8 @@ class WorkBranchArTranslator
                 $trad["work_branch"]["workbranch.new"] = "جديدة";
                 $trad["work_branch"]["work_branch"] = "الشركات السياحية";
                 $trad["work_branch"]["nb_days_anticipate"] = "عدد الأيام السابقة لتنظيم الرحلات";
-                $trad["work_branch"]["city_mfk"] = "المدن التي تخدمها الشركة";
+                $trad["work_branch"]["city_mfk"] = "مدن برامج الشركة";
+                $trad["work_branch"]["branch_city_mfk"] = "مدن فروع الشركة";
                 $trad["work_branch"]["seat_category_men"] = "أصناف المقاعد المعتبرة في التسعير";
 
                 $trad["work_branch"]["nb_travel_anticipate"] = "عدد الرحلات المنظمة مسبقا";
@@ -35,7 +36,8 @@ class WorkBranchArTranslator
                 $trad["work_branch"]["pct_authorise_new_bus_tooltip"] = "نسبة امتلاء المقاعد قبل السماح بالفتح اليدوي لمركبة جديدة";
 
 
-                $trad["work_branch"]["parent_id"] = "الشركة الأم";
+                $trad["work_branch"]["parent_id"] = "الشركة الأم / المؤسسة";
+                $trad["work_branch"]["branch"] = "فرع لشركة أم";
                 $trad["work_branch"]["account_in_parent"] = "الحسابات المالية مع الشركة الأم";
                 $trad["work_branch"]["company_code"] = "رمز الشركة";
                 $trad["work_branch"]["name_ar"] = "اسم الشركة عربي";
@@ -67,8 +69,8 @@ class WorkBranchArTranslator
 
                 $trad["work_branch"]["step1"] = "بيانات الشركة";
                 $trad["work_branch"]["step2"] = "إعدادات العمل";
-                $trad["work_branch"]["step3"] = "الموظفون";
-                $trad["work_branch"]["step4"] = "الفروع";
+                $trad["work_branch"]["step4"] = "الموظفون";
+                $trad["work_branch"]["step3"] = "الفروع";
                 $trad["work_branch"]["step5"] = "نماذج المركبات";
                 $trad["work_branch"]["step6"] = "اسطول المركبات";
                 $trad["work_branch"]["step7"] = "اتفاقيات المركبات";

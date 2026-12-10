@@ -491,10 +491,35 @@ class Travel extends BtbObject
                         $nb_rows = $travelBusItem->getMaxRows();
                         $html_bus_sel = "    <div class='bus_sel bus_sel_$bus_num $active'>$bus_name</div>";
                         $bus_div = $travelBusItem->calcFrontBusDiv('value', $seats_bus, $booking_id, $can_edit, $travelers, true, 37, 37, 3, 3, 45, $nb_rows);
+                        $bpach = "<!-- bus-prices-and-categories-here -->";
+
+                        $seatsCategoriesAndPricesArr = $bookingObj ? $bookingObj->getSeatsCategoriesAndPrices() : [];
+
+                        $bpTable = $travelBusItem->calcPricesTable($seatsCategoriesAndPricesArr);
+                        $bcTable = $travelBusItem->calcSeatTypesTable();
+
+
+                        $bpach_html = "
+        <div class=\"bus-prices\"><label>أسعار المقاعد</label>
+        $bpTable
+        </div>
+        <div class=\"bus-categories\"><label>أصناف المقاعد</label>
+        $bcTable
+        </div>";
+
+
+                        $bus_div = str_replace($bpach, $bpach_html, $bus_div);
                         $html_bus_div_list .= "    <div class='cssgroup_pct_$pct bus_sel_div bus_div_$bus_num $hidden_bus'>$html_bus_sel $bus_div</div>";
                         // $hidden_bus = "hidden_bus";
                         // $active = "";
                 }
+
+
+
+                /*
+                
+                
+                */
 
                 $html = "<div id='error_seats_container' class='error_seats_container hide'><a href=\"#\" class=\"close\" data-dismiss=\"alert\" aria-label=\"close\">&times;</a><div id='error_seats'></div></div>";
                 $html .= "<input type='hidden' name='max_seats' id='max_seats' value='$travelers'>";
@@ -635,7 +660,7 @@ class Travel extends BtbObject
                                 $seatsToBookItemDisplay = $seatsToBookItem->getDisplay($lang);
                                 if ($seat_price <= $min_seat_price) {
                                         $pbHtml = "<br>يجب أن تكون أسعار المقاعد جاهزة<br> المقعد $seatsToBookItemDisplay  سعره غير صحيح : $seat_price ريال ";
-                                        $solutionHtml = "<br>قم بإدخال الأسعار واعتمادها من خلال عرض هذه المركبة في علامة التبويب  'مركبات الرحلة' ثم علامة التبويب الأسعار. كذلك يجب التأكد من إدارة سياسة الشركة وأنه تم إدخال زيادات الأسعار بحسب صنف المقعد أمامي الخ إن وجدت هذه السياسة";
+                                        $solutionHtml = "<br>قم بإدخال الأسعار واعتمادها من خلال عرض هذه المركبة في علامة التبويب  'مركبات الرحلة' ثم علامة التبويب الأسعار. كذلك يجب التأكد من إدارة سياسة الشركة وأنه تم إدخال زيادات الأسعار بحسب صنف الأمامي الخ إن وجدت هذه السياسة";
                                         return array(" $pbHtml $solutionHtml", "");
                                 }
                         }
@@ -2511,13 +2536,15 @@ class Travel extends BtbObject
                         //@todo we need here a short name
                         $branch_name = $companyObj->name;
                         $work_branch_id = $companyObj->id;
-                        $crm_code = $companyObj->getCrmCode();
+                        $crm_code = $companyObj->getCompanyCrmCode();
                 }
 
+                $main_company = AfwSession::currentCompany();
+
                 if (!$crm_code) {
-                        $return = "<img src=\"../btb/pic/logo-company-none.png\" alt=\"\" style=\"margin-top:5px;height: ${height}px;\">"; // border-radius: 40%;
+                        $return = "<img src=\"../client-$main_company/logos/logo-company-none.png\" alt=\"\" style=\"margin-top:5px;height: ${height}px;\">"; // border-radius: 40%;
                 } else {
-                        $return = "<img src=\"../client-bisat/logos/logo-company-$crm_code.png\" alt=\"\" style=\"margin-top:5px;height: ${height}px;\">"; // border-radius: 40%;
+                        $return = "<img src=\"../client-$main_company/logos/logo-company-$crm_code.png\" alt=\"\" style=\"margin-top:5px;height: ${height}px;\">"; // border-radius: 40%;
                 }
 
                 if ($branch_name and $showBranchName) $return .= "<div class=\"travel_company_name company-$crm_code branch-$work_branch_id\">$branch_name</div>";

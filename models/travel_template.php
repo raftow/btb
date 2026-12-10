@@ -406,7 +406,7 @@ class TravelTemplate extends BtbObject
 
     public function seatsMFSeparation($lang = 'ar')
     {
-        $this->set("traveler_type_mfk", ",1,2,");
+        $this->set("traveler_type_mfk", ",1,2,5,");
         $this->commit();
 
         return ["", "تم ترتيب المقاعد مع فصل الرجال عن النساء"];
@@ -423,9 +423,11 @@ class TravelTemplate extends BtbObject
 
     public function getFxTitle($lang = 'ar')
     {
-        if ($this->mfkContain("traveler_type_mfk", 3)) return "عوائل";
-        if ($this->mfkContain("traveler_type_mfk", 2)) return "نساء";
-        return "المسافرين";
+        if ($this->myMFKValueContain("traveler_type_mfk", 3)) $return = "عوائل";
+        elseif ($this->myMFKValueContain("traveler_type_mfk", 2)) $return = "نساء";
+        else $return = "المسافرين";
+        // die("rafik dbg 261206 getFxTitle return=$return when traveler_type_mfk=" . $this->getVal("traveler_type_mfk"));
+        return $return;
     }
 
 
@@ -1910,9 +1912,11 @@ class TravelTemplate extends BtbObject
     }
 
 
-    public function copyMeToOtherCompany($work_branch_id)
+    public function copyMeToOtherCompany(int $work_branch_id)
     {
         $except_fields = array("work_branch_id" => true, "travel_template_name" => true,);
+        if (!$this->getVal("travel_template_name")) return array("TravelTemplate::copyMeToOtherCompany : no travel_template_name", "");
+        if (!$work_branch_id) return array("TravelTemplate::copyMeToOtherCompany : no work_branch_id", "");
         $ttNew = TravelTemplate::loadByMainIndex($work_branch_id, $this->getVal("travel_template_name"), $create_obj_if_not_found = true);
         if (count($ttNew->get("travelList")) > 0) return array("this template is already working and generating travels, can't erase it", "", null);
         $ttNew->copyDataFrom($this, $except_fields, $except_if_filled_fields = null);
@@ -2267,5 +2271,37 @@ class TravelTemplate extends BtbObject
     public function hetRoadr()
     {
         return null;
+    }
+
+
+    public function calcSeatTypesTable()
+    {
+        $htmlTable = "<table class=\"grid\"><thead><tr><th>صنف المقعد</th><th>الشكل</th><th>العدد</th></tr></thead>
+        <tbody>";
+
+        $travelerTypeList = $this->get("traveler_type_mfk");
+        foreach ($travelerTypeList as $travelerTypeItem) {
+            $travelerTypeDesc = $travelerTypeItem->getDisplay("ar");
+            $seatTypeCode = $travelerTypeItem->getSeatTypeCode();
+            $htmlTable .= "<tr>
+                            <td>$travelerTypeDesc</td>
+                            <td>
+                                <span   id=\"seat_chakl_$seatTypeCode\" 
+                                        class=\"hzm_available_seat bus_seat bus seat_$seatTypeCode ready seat_rotate_rotate\" 
+                                        style=\"width: 22px;height: 22px;
+                                                line-height: 22px;
+                                                margin: 0 !important;
+                                                margin-top: -10px !important;\">
+                                </span>
+                            </td>
+                            <td id='nb_seats_$seatTypeCode'>0</td>
+                            </tr>";
+        }
+
+
+        $htmlTable .= "
+        </tbody>
+        </table>";
+        return $htmlTable;
     }
 }

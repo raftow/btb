@@ -9,7 +9,7 @@ class BookingController extends AfwStepsController
         {
 
                 $login_template = AfwSession::config("customer-login-template", "login");
-                $xmodule = AfwSession::currentCompanyOrDepartmentCode();
+                list($current_branch, $current_branch_explanation) = AfwSession::currentBranchCode();
                 $module = UfwUrlManager::currentURIModule();
                 $company = AfwSession::currentCompany();
                 $login_out_css = "sign-in";
@@ -104,13 +104,14 @@ class BookingController extends AfwStepsController
                 $data_tokens["run_mode"] = $run_mode;
                 $data_tokens["welcome_div"] = $welcome_div;
                 if (!$options["img-path"]) $options["img-path"] = "pic/";
-                if (!$options["img-company-path"]) $options["img-company-path"] = "../client-$company/pic";
+                if (!$options["img-company-path"]) $options["img-company-path"] = "../client-$company/logos";
                 $data_tokens["img-path"] = $options["img-path"];
                 $data_tokens["img-company-path"] = $options["img-company-path"];
                 $data_tokens["img_company_path"] = $options["img-company-path"];
 
-                if ($xmodule) $data_tokens["xmodule"] = "-" . $xmodule;
-                else $data_tokens["xmodule"] = "";
+                if ($current_branch) $data_tokens["current_branch"] = "-" . $current_branch;
+                else $data_tokens["current_branch"] = "";
+                $data_tokens["current_branch_explanation"] = $current_branch_explanation;
 
                 $data_tokens["calendar_class"] = "calendar_bloc_g";
                 $data_tokens["display_date_year"] = $display_date_year;
@@ -627,6 +628,18 @@ class BookingController extends AfwStepsController
                         if ($travelObj and $travelObj->id and $customerObj and !$customerObj->getVal("city_id")) {
                                 $customerObj->set("city_id", $travelObj->getVal("depart_city_id"));
                         }
+
+                        //  only first time we decide this client of which branch depending on first link opened :
+                        if ($customerObj->is_new) {
+                                // here we save the original company of the customer (first link opened)
+                                // example 1 he opened bisat-group.com so customer_orgunit_id = bisat-group = 
+                                // example 1 he opened ideal-exec.com so customer_orgunit_id = ideal-exec = 
+                                list($branch_code, $explanation) = AfwSession::currentBranchCode();
+                                $branchOrgunit = Orgunit::loadByCRMOrHrmCode($branch_code);
+                                if ($branchOrgunit) $branchOrgunitId = $branchOrgunit->id;
+                                else $branchOrgunitId = BtbObject::$BISAT_ORGUNIT_ID;
+                                $customerObj->set("customer_orgunit_id", $branchOrgunitId);
+                        }
                         $customerObj->commit();
                 }
 
@@ -865,13 +878,16 @@ class BookingController extends AfwStepsController
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 $data["step_infos"] = array();
+                /**
+                 * @var Booking $bookingObj
+                 */
                 $bookingObj = $this->getObject($data);
                 /**
                  * @var CrmCustomer $custObj
                  */
                 $custObj = $bookingObj->het("crm_customer_id");
                 if ($bookingObj) {
-                        $data["step_infos"]["رقم الحجز"] = $bookingObj->id;
+                        $data["step_infos"]["رقم الحجز"] = $bookingObj->getBookingReference();
                         $data["step_infos"]["مجموعة المسافرين"] = $bookingObj->decode("traveler_group_type_id");
                         $total_amount = $bookingObj->myTotalAmount();
                         if ($total_amount) {
@@ -988,6 +1004,9 @@ class BookingController extends AfwStepsController
 
         public function sakan_info($data)
         {
+                /**
+                 * @var Booking $bookingObj
+                 */
                 $bookingObj = $this->getObject($data);
                 if ($bookingObj) {
                         $data_sakan = $bookingObj->getSakanSelect();
@@ -1249,7 +1268,13 @@ class BookingController extends AfwStepsController
                 // $total_amount = $bookingObj->myTotalAmount();
                 $bookingObj = $data["bookingObj"];
                 if ($bookingObj) {
-
+                        $objWBisat = WorkBranch::loadByMainIndex(0, 'bisat');
+                        if (!$objWBisat) throw new AfwRuntimeException("bisat company record not found");
+                        $financialEmployee = $objWBisat->getFinancialEmployee();
+                        if (!$financialEmployee) throw new AfwRuntimeException("bisat company financial employee record not found");
+                        $financial_mobile = $financialEmployee->getVal("mobile");
+                        if (!$financial_mobile) throw new AfwRuntimeException("bisat company financial employee mobile number not found");
+                        $financial_mobile_international = AfwFormatHelper::formatMobileInternational($financial_mobile);
                         $paid_amount = $bookingObj->getVal("paid_amount");
                         $data["paid_amount"] = $paid_amount;
                         $arr_notes = array();
@@ -1260,7 +1285,7 @@ class BookingController extends AfwStepsController
                                 $arr_notes[] = "أدخل الرمز السر في ظهر البطاقة";
                         } elseif ($data["current_option"] == "transfer") {
                                 $arr_notes[] = "تواصل واتساب مع المشرف المبين رقمه في الأسفل";
-                                $arr_notes[] = "أو اضغط هنا : <a target='__whatsapp' href='https://wa.me/00966598660899'>0598660899</a>";
+                                $arr_notes[] = "أو اضغط هنا : <a target='__whatsapp' href='https://wa.me/$financial_mobile_international'>$financial_mobile</a>";
                                 $arr_notes[] = "أعلمه برقم حجزك وهو : " . $bookingObj->getBookingReference();
                                 $arr_notes[] = "أعلمه بالمبلغ الذي ستقوم بتحويله";
                                 $arr_notes[] = "قم بتحويل المبلغ إلى الحساب المبين في الأسفل";

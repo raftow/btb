@@ -189,6 +189,22 @@ class BtbWorkBranchAfwStructure
 			'ERROR-CHECK' => true,
 		),
 
+		'branch' => array(
+			'SHOW' => true,
+			'RETRIEVE' => false,
+			'CSS' => 'width_pct_25',
+			'EDIT' => true,
+			'QEDIT' => false,
+			'DEFAUT' => 'Y',
+			'TYPE' => 'YN',
+			'FORMAT' => 'icon',
+			'DISPLAY' => true,
+			'READONLY' => true,
+			'STEP' => 1,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+		),
+
 		'parent_id' => array(
 			'STEP' => 1,
 			'SHORTNAME' => 'parent',
@@ -215,6 +231,25 @@ class BtbWorkBranchAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
+
+
+
+
+		'active' => array(
+			'SHOW' => true,
+			'RETRIEVE' => false,
+			'EDIT' => true,
+			'QEDIT' => true,
+			'DEFAUT' => 'Y',
+			'TYPE' => 'YN',
+			'FORMAT' => 'icon',
+			'DISPLAY' => '',
+			'STEP' => 1,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+			'CSS' => 'width_pct_25',
+		),
+
 		'account_in_parent' => array(
 			'SHOW' => true,
 			'RETRIEVE' => false,
@@ -223,9 +258,9 @@ class BtbWorkBranchAfwStructure
 			'QEDIT' => false,
 			'DEFAUT' => 'N',
 			'TYPE' => 'YN',
-			'SEARCH-BY-ONE' => '',
+			'FORMAT' => 'icon',
 			'DISPLAY' => true,
-			'STEP' => 1,
+			'STEP' => 2,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 		),
@@ -397,6 +432,8 @@ class BtbWorkBranchAfwStructure
 			'CSS' => 'width_pct_50',
 		),
 
+		// عدد الأيام السابقة لمنع الفتح الآلي لمركبة جديدة إلا بعد حجز جميع المقاعد للمركبات السابقة.
+		// وهي نفسها فترة اعتماد حجز المركبات المكتملة والمحجوزة بالاتفاق مع شركة المركبة
 		'nb_days_auto_bus_middle' => array(
 			'FGROUP' => 'param2',
 			'STEP' => 2,
@@ -445,6 +482,7 @@ class BtbWorkBranchAfwStructure
 			'CSS' => 'width_pct_50',
 		),
 
+
 		'city_mfk' => array(
 			'FGROUP' => 'param3',
 			'STEP' => 2,
@@ -466,7 +504,31 @@ class BtbWorkBranchAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
+		),
+
+		'branch_city_mfk' => array(
+			'FGROUP' => 'param3',
+			'STEP' => 2,
+			'SEARCH' => true,
+			'QSEARCH' => false,
+			'SHOW' => true,
+			'RETRIEVE' => true,
+			'EDIT' => true,
+			'QEDIT' => true,
+			'SIZE' => 64,
+			'MANDATORY' => true,
+			'UTF8' => false,
+			'TYPE' => 'MFK',
+			'ANSWER' => 'city',
+			'ANSMODULE' => 'ums',
+			'READONLY' => false,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+			'ERROR-CHECK' => true,
+			'CSS' => 'width_pct_50',
 		),
 
 		'payment_deadline' => array(
@@ -524,7 +586,7 @@ class BtbWorkBranchAfwStructure
 		),
 
 		'employeeList' => array(
-			'STEP' => 3,
+			'STEP' => 4,
 			'TYPE' => 'FK',
 			'ANSWER' => 'wbranch_employee',
 			'ANSMODULE' => 'btb',
@@ -550,7 +612,7 @@ class BtbWorkBranchAfwStructure
 
 
 		'workBranchList' => array(
-			'STEP' => 4,
+			'STEP' => 3,
 			'TYPE' => 'FK',
 			'ANSWER' => 'work_branch',
 			'ANSMODULE' => 'btb',
@@ -916,20 +978,7 @@ class BtbWorkBranchAfwStructure
 			'CSS' => 'width_pct_100',
 		),
 
-		'active' => array(
-			'SHOW' => true,
-			'RETRIEVE' => false,
-			'EDIT' => true,
-			'QEDIT' => true,
-			'DEFAUT' => 'Y',
-			'TYPE' => 'YN',
-			'SEARCH-BY-ONE' => '',
-			'DISPLAY' => '',
-			'STEP' => 1,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-			'CSS' => 'width_pct_25',
-		),
+
 
 		'created_by'         => array(
 			'STEP' => 99,

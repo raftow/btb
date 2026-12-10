@@ -176,7 +176,7 @@ class BusSeat extends BtbObject
         $list_of_items = [];
         $list_of_items[5] = 'مقعد سرير'; //     code : BED
         $list_of_items[7] = 'بجانب الباب'; //     code : DOOR
-        $list_of_items[2] = 'مقعد أمامي'; //     code : FRONT
+        $list_of_items[2] = 'أمامي'; //     code : FRONT
         $list_of_items[4] = 'الدرجة الذهبية'; //     code : GOLDEN
         $list_of_items[1] = 'عادي'; //     code : NORMAL
         $list_of_items[3] = 'الدرجة الفضية'; //     code : SILVER

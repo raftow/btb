@@ -543,7 +543,10 @@ class Hotel extends BtbObject
 
     public function calcPhoto()
     {
-        $return = $this->getAttachedFileWithType(self::$doc_type_small_photo);
+        $return = $this->getAttachedFileWithType(self::$doc_type_external_photo);
+        if (!$return) {
+            $return = $this->getAttachedFileWithType(self::$doc_type_small_photo);
+        }
         if (!$return) {
             $return = $this->getAttachedFileWithType(self::$doc_type_internal_photo);
         }

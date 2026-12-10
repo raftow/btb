@@ -1075,10 +1075,10 @@ class Bus extends BtbObject
                 else return null;
         }
 
-        public function ownerIsParent()
+        public function ownerIsMother()
         {
                 $owner = $this->het("work_branch_id");
-                if ($owner) $owner->isParent();
+                if ($owner) $owner->isMother();
                 else return null;
         }
 
@@ -1102,7 +1102,7 @@ class Bus extends BtbObject
 
                 if ($attribute == "bus_num")        return false;
                 if ($attribute == "instance_nb")    return ($this->sureIs("example"));
-                if ($attribute == "mine")          return ($this->ownerIsParent());
+                if ($attribute == "mine")          return ($this->ownerIsMother());
 
                 if ($attribute == "responsible_id") return $this->propertiesCanBeCustomized();
                 if ($attribute == "driver_id")      return ($this->matriculeIsReal());
@@ -1569,7 +1569,7 @@ class Bus extends BtbObject
                 $log_arr = array();
                 foreach ($this->busSeatCategoryListCache as $busSeatCategoryItem) {
                         if (!$template->all_categories) {
-                                $template->all_categories = $busSeatCategoryItem->getAllCategoriesCodeAndTitle($activated_categs);
+                                $template->all_categories = BusSeatCategory::getAllCategoriesCodeAndTitle($activated_categs);
                         }
                         $seat_list_val = $busSeatCategoryItem->getVal("seat_list");
                         $seat_list_arr = explode(",", $seat_list_val);

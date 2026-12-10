@@ -7,7 +7,7 @@ $config_arr = [
 
 
 
-        'x_module_means_company' => true,
+        'take_branch_name_from_server_name' => true,
 
         'development_mode' => true,
 

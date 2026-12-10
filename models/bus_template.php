@@ -350,6 +350,7 @@ class BusTemplate extends BtbObject
         /**
          * @param string $seat_num
          * @param string $type
+         * @param string $categ
          * @param string $who
          * @param string $price
          * @param string $curr
@@ -371,6 +372,7 @@ class BusTemplate extends BtbObject
         public static function getSeatHtml(
                 $seat_num,
                 $type,
+                $categ,
                 $who,
                 $price,
                 $curr,
@@ -386,12 +388,13 @@ class BusTemplate extends BtbObject
                 $display_seat_num = true,
                 $bus_num = 0,
                 $rotate_transform = "x",
-                $wanted_type = "family",
+                $wanted_type = "",
                 $bus_type = "bus",
                 $seat_ready = "not-ready",
                 $seat_edit_link = "",
                 $seat_title_help_advanced = "",
-                $travel_seat_id = 0
+                $travel_seat_id = 0,
+                $booking_id = 0
         ) {
                 /* if ($seat_num == "L1") die("rafik debugging BusTemplate::getSeatHtml(<br>\n
                 $seat_num = seat_num,<br>\n
@@ -444,8 +447,8 @@ class BusTemplate extends BtbObject
                                 } elseif ($is_booking) {
                                         $hzm_available_seat = "$basic_class seat_booking";
                                         $seat_title_help = "$who ($price $curr)";
-                                } elseif (($wanted_type != $type) and ($type != "all") and ($wanted_type != "all")) {
-                                        $hzm_available_seat = "seat_policy_block $wanted_type" . "_vs_$type";
+                                } elseif ($wanted_type and ($wanted_type != "all") and ($wanted_type != $type) and ($type != "all")) {
+                                        $hzm_available_seat = "seat_policy_block wt $wanted_type" . " vs $type";
                                         $seat_title_help = "$who ($price $curr)";
                                 } else {
                                         $hzm_available_seat = "$basic_class";
@@ -474,7 +477,7 @@ class BusTemplate extends BtbObject
                 // !!!!!!!!!!! IMPORTANT !!!!!!!!!!!!!
                 // keep property alt below in span of seat unchanged to keep working booking
                 // process
-                $seat_span_html = "<span id='$seat_num_l' tech='bnum:$bus_num tsid:$travel_seat_id' alt='$bus_num' class='$hzm_available_seat bus_seat $bus_type seat_$type $seat_ready seat_rotate_$rotate_transform' title='$seat_title_help' style='left: ${left}px; top: ${top}px; width: ${wd}px; height: ${hg}px; line-height: ${lhg}px;'>$seat_num_display
+                $seat_span_html = "<span id='$seat_num_l' tech='bnum:$bus_num tsid:$travel_seat_id bkid:$booking_id' alt='$bus_num' class='$hzm_available_seat bus_seat $bus_type seat_$type seatc_$categ $seat_ready seat_rotate_$rotate_transform' title='$seat_title_help' style='left: ${left}px; top: ${top}px; width: ${wd}px; height: ${hg}px; line-height: ${lhg}px;'>$seat_num_display
                                                         </span><input type='hidden' name='seat_val_$seat_num_l'  id='seat_val_$seat_num_l' value='$seat_val' />";
                 // !!!!!!!!!!! IMPORTANT !!!!!!!!!!!!!
                 return array($legend_seat_class_show, $seat_span_html);
@@ -662,6 +665,7 @@ class BusTemplate extends BtbObject
                                                                                 self::getSeatHtml(
                                                                                         $seat_num,
                                                                                         $type,
+                                                                                        "normal",
                                                                                         "",
                                                                                         $price,
                                                                                         $curr,
@@ -689,7 +693,7 @@ class BusTemplate extends BtbObject
                                                                                 }
 
                                                                                 list($legend_seat_class_show, $seats_html_arr[$row][$col]) = self::getSeatCategHtml($seat_num, $type, "", $price, $curr, $left, $top, $wd, $hg, $lhg, false, $bkd, $conf, true, (!$bkd), 0, "x", "", $bus_type, $seat_ready, $seat_edit_link);
-                                                                        } else list($legend_seat_class_show, $seats_html_arr[$row][$col]) = self::getSeatHtml($seat_num, $type, "", $price, $curr, $left, $top, $wd, $hg, $lhg, false, $bkd, $conf, true, (!$bkd), 0, "x", "", $bus_type, $seat_ready, $seat_edit_link);
+                                                                        } else list($legend_seat_class_show, $seats_html_arr[$row][$col]) = self::getSeatHtml($seat_num, $type, "normal", "", $price, $curr, $left, $top, $wd, $hg, $lhg, false, $bkd, $conf, true, (!$bkd), 0, "x", "", $bus_type, $seat_ready, $seat_edit_link);
                                                                 }
                                                         } else {
                                                                 $seats_html_arr[$row][$col] = "";

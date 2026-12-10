@@ -242,8 +242,55 @@ class WorkBranch extends BtbObject
         return implode(" - ", $data);
     }
 
+    public function getFinancialEmployee()
+    {
+        $org_unit_id = $this->getVal("org" . "unit_id");
+        $objEmpl = new WbranchEmployee();
+        $objEmpl->select("org" . "unit_id", $org_unit_id);
+        $objEmpl->select("hierarchy_level_enum", 200);
+        $objEmpl->select("active", 'Y');
+
+        if ($objEmpl->load()) {
+            return $objEmpl;
+        } else return null;
+    }
 
 
+
+    public function updateWorkBranchList($lang = "ar")
+    {
+        $errors_arr = [];
+        $infos_arr = [];
+
+        $cityList = $this->get("branch_city_mfk");
+        foreach ($cityList as $cityItem) {
+            /**
+             * @var City $cityItem
+             */
+            $city_code = $cityItem->getCityCode();
+            $city_name_ar = $cityItem->getVal("city_name");
+            $city_name_en = $cityItem->getVal("city_name_en");
+            $branch_name_ar = $this->getVal("name_ar") . " فرع $city_name_ar";
+            $branch_name_en = $this->getVal("name_en") . " branch $city_name_en";
+            $branch_company_code = $this->getVal("company_code") . "-" . $city_code;
+
+            $branchObj = WorkBranch::loadByMainIndex($this->id, $branch_company_code, true, $branch_name_ar, $branch_name_en);
+            $action = $branchObj->is_new ? "created" : "updated";
+            $infos_arr[] = "Branch $branch_name_en $action";
+            list($error, $info) = $branchObj->copyMotherSettings($lang);
+            $branchObj->set("branch_city_mfk", ",");
+            $branchObj->set("branch", "Y");
+            $branchObj->commit();
+            if ($error) $error_arr[] = $error;
+            if ($info) $info_arr[] = $info;
+        }
+
+
+
+
+
+        return AfwFormatHelper::pbm_result($errors_arr, $infos_arr);
+    }
 
 
     protected function getOtherLinksArray($mode, $genereLog = false, $step = "all")
@@ -290,7 +337,11 @@ class WorkBranch extends BtbObject
             $link = array();
             $title = "إضافة فرع جديد";
             $title_detailed = $title . "لـ : " . $displ;
-            $link["URL"] = "main.php?Main_Page=afw_mode_edit.php&cl=WorkBranch&currmod=btb&sel_parent_id=$my_id";
+            $branch_order = $this->getRelation("workBranchList")->count() + 1;
+            $branch_name_ar = $this->getVal("name_ar") . " فرع $branch_order";
+            $branch_name_en = $this->getVal("name_en") . " branch $branch_order";
+            $branch_company_code = $this->getVal("company_code") . "-" . $branch_order;
+            $link["URL"] = "main.php?Main_Page=afw_mode_edit.php&cl=WorkBranch&currmod=btb&sel_parent_id=$my_id&sel_company_code=$branch_company_code&sel_name_ar=$branch_name_ar&sel_name_en=$branch_name_en";
             $link["TITLE"] = $title;
             $link["BF-ID"] = 104071;
             $otherLinksArray[] = $link;
@@ -418,7 +469,11 @@ class WorkBranch extends BtbObject
                      */
 
             $travelTemplateList = $parentObj->get("travelTemplateList");
+            /**
+             * @var TravelTemplate travelTemplateItem
+             */
             foreach ($travelTemplateList as $travelTemplateItem) {
+
                 list($error, $info, $ttObj) = $travelTemplateItem->copyMeToOtherCompany($this->getId());
                 if ($error) $errors_arr[] = $error;
                 if ($ttObj->is_new) $ttCount++;
@@ -468,7 +523,7 @@ class WorkBranch extends BtbObject
         if ($parentObj) {
 
 
-            $except_fields = array("org" . "unit_id" => true, "parent_id" => true, "name_ar" => true);
+            $except_fields = array("org" . "unit_id" => true, "parent_id" => true, "name_ar" => true, "name_en" => true, "branch_city_mfk" => true);
             $except_if_filled_fields = array("city_id" => true,);
             $this->copyDataFrom($parentObj, $except_fields, $except_if_filled_fields);
             if ($commit) $this->commit();
@@ -852,6 +907,20 @@ class WorkBranch extends BtbObject
                         );
                     }
                 } else {
+
+                    $color = "green";
+                    $title_ar = "إنشاء/تحديث فروع الشركة";
+                    $methodName = "updateWorkBranchList";
+                    $pbms[AfwStringHelper::hzmEncode($methodName)] = array(
+                        "METHOD" => $methodName,
+                        "COLOR" => $color,
+                        "LABEL_AR" => $title_ar,
+                        "PUBLIC" => true,
+                        "BF-ID" => "",
+                        "HZM-SIZE" => 12,
+                        "STEP" => $this->stepOfAttribute("workBranchList"),
+                    );
+
                     if (($objme->isAdmin()) or ($objme->hasRole("btb", 333))) {
 
                         $color = "red";
@@ -1119,11 +1188,15 @@ class WorkBranch extends BtbObject
         $this->createUpdateMyOrgunit();
         $lang = AfwLanguageHelper::getGlobalLanguage();
 
+
         if ($this->getId() > 0) {
             $parent = $this->het("parent_id");
             if ($parent) {
                 $this->copyMotherSettings($lang, false);
+                /*
+        نسخ البرامج فيه نظر
                 $this->copyMotherPrograms($lang);
+                */
             } else {
                 // copy from convenient example of WorkBranch
                 // should be more intelligent and use some config than each new compny copy same config than 
@@ -1134,17 +1207,15 @@ class WorkBranch extends BtbObject
         }
     }
 
-    public function isParent()
+    public function isMother()
     {
-        // The parent doesn't have a parent (to simplify)
-        $parent_id = $this->getVal("parent_id");
-        return (!$parent_id);
+        return (!$this->isBranch());
     }
 
     public function isBranch()
     {
         $parent_id = $this->getVal("parent_id");
-        return ($parent_id > 0);
+        return ($parent_id > 0 and $this->sureIs("branch"));
     }
 
     public function hasHotelActivity()
@@ -1176,11 +1247,11 @@ class WorkBranch extends BtbObject
     public function attributeIsApplicable($attribute)
     {
         if ($attribute == "employeeList") {
-            return true; //(!$this->isParent()); 
+            return true; //(!$this->isMother()); 
         }
 
         // to simplify the plateform the branch can not have sub-branches
-        if ($attribute == "workBranchList") return $this->isParent();
+        if ($attribute == "workBranchList") return $this->isMother();
 
         if ($attribute == "busConventionList") {
             return ($this->hasTravelActivity());
@@ -1188,6 +1259,15 @@ class WorkBranch extends BtbObject
 
         if ($attribute == "travelConventionList") {
             return ($this->hasBusActivity());
+        }
+
+        if ($attribute == "branch_city_mfk") {
+            return ($this->isMother());
+        }
+
+
+        if ($attribute == "parent_id") {
+            return ($this->isBranch());
         }
 
         if ($attribute == "account_in_parent") {
@@ -1585,9 +1665,9 @@ class WorkBranch extends BtbObject
         return $this->isListObjectEasyAttributeNotOptim($attribute);
     }
 
-    public function getCrmCode()
+    public function getCompanyCrmCode()
     {
-        $crm_code = $this->getVal("company_code");
+        list($crm_code,) = explode("-", $this->getVal("company_code"));
         if (!$crm_code) {
             $orgunitObj = $this->het("orgunit_id");
             $crm_code = $orgunitObj->getVal("crm_code");
@@ -1595,7 +1675,7 @@ class WorkBranch extends BtbObject
 
         if (!$crm_code) {
             $companyParentObj = $this->het("parent_id");
-            if ($companyParentObj) $crm_code = $companyParentObj->getCrmCode();
+            if ($companyParentObj) $crm_code = $companyParentObj->getCompanyCrmCode();
         }
 
 

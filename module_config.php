@@ -5,7 +5,7 @@ $MODULE = "btb";
 $x_modules = array();
 $x_modules["afwaj"] = "afwaj";
 $x_modules["mamlaka"] = "mamlaka";
-$x_module_means_company = true;
+$take_branch_name_from_server_name = true;
 $THIS_MODULE_ID = 1272;
 $MODULE_FRAMEWORK[$THIS_MODULE_ID] = 1;
 

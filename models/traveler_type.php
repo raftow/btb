@@ -179,6 +179,8 @@ class TravelerType extends BtbObject
    {
       if ($this->lookup_code == "M") return "men";
       if ($this->lookup_code == "X") return "family";
+      if ($this->lookup_code == "F") return "female";
+      if ($this->lookup_code == "T") return "all";
       return $this->name_en;
    }
 
