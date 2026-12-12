@@ -38,6 +38,9 @@ class TravelTemplateArTranslator
                 $trad["travel_template"]["seatPricingList"] = "أسعار المقاعد";
                 $trad["travel_template"]["sakanPricingList"] = "أسعار السكن";
 
+                $trad["travel_template"]["use_bisat_hotels"] = "استخدام فنادق بساط";
+                $trad["travel_template"]["use_parent_hotels"] = "استخدام فنادق الشركة الأم";
+
 
                 $trad["travel_template"]["period_method_id"] = "طريقة تصحيح بداية الرحلة";
                 $trad["travel_template"]["complete_method_id"] = "طريقة إكمال فترة الرحلة";
@@ -116,6 +119,9 @@ class TravelTemplateArTranslator
 
                 $trad["travel_template"]["travelTemplateBusList"] = "قائمة المركبات لبرنامج هذه الرحلة";
                 $trad["travel_template"]["example_bus_id"] = "المركبة النموذج";
+                $trad["travel_template"]["example_bus_id_tooltip"] = " إذا لم تظهر لك المركبة النموذج فهذا بسبب أنه لا يوجد نماذج مناسبة لدرجة هذه الرحلة.
+                                         أو أنك لم تنشئ نماذج صالحة لهذه الرحلة على هذا القالب الذي تم اختياره.
+                         النموذج يكون صالحا للرحلة إذا كان مملوكا لهذا الفرع أو مملوكا للشركة الأم إذا سمحت أنت بذلك أو مملوكا لمؤسسة بساط إذا سمحت باستخدام النماذج الجاهزة لشركة بساط";
                 $trad["travel_template"]["bus_template_id"] = "قالب وعدد مقاعد المركبة";
                 $trad["travel_template"]["need_final_selection"] = "تعيين لوحة المركبة قبل السفر";
                 $trad["travel_template"]["list_bus_company_mfk"] = "مزود المركبات  - الشركات المالكة التي نتعامل معها";

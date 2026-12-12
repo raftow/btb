@@ -46,6 +46,16 @@ class WbranchEmployee extends BtbObject
                         return null;
         }
 
+        public function select_visibilite_horizontale($dropdown = false)
+        {
+                // VH for branch
+                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+                $this->where($branchIsCond);
+                $selects = [];
+                $this->select_visibilite_horizontale_default($dropdown, $selects);
+        }
+
+
         public static function getAuthenticatedEmployeeObject($org_unit_id = 0)
         {
                 $objme = AfwSession::getUserConnected();
@@ -69,19 +79,7 @@ class WbranchEmployee extends BtbObject
                 return false;
         }
 
-        public function select_visibilite_horizontale($dropdown = false)
-        {
-                $objme = AfwSession::getUserConnected();
 
-                if ($objme and $objme->isAdmin()) {
-                        // no VH for system admin
-                } else {
-                        // no VH requested for the moment
-                }
-
-                $selects = array();
-                $this->select_visibilite_horizontale_default($dropdown, $selects);
-        }
 
         /**
          * @param int $org_unit_id, 

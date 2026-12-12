@@ -83,6 +83,16 @@ class Travel extends BtbObject
                 } else return null;
         }
 
+        public function select_visibilite_horizontale($dropdown = false)
+        {
+                // VH for branch
+                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+                $this->where($branchIsCond);
+                $selects = [];
+                $this->select_visibilite_horizontale_default($dropdown, $selects);
+        }
+
+
 
         /**
          * @param int $work_branch_id,
@@ -2281,6 +2291,9 @@ class Travel extends BtbObject
                 // throw new AfwRuntimeException("\nfoundProgramsList = " . var_export($foundProgramsList,true));
                 AfwSession::success("found program count : " . count($foundProgramsList));
                 $travelList = array();
+                /**
+                 * @var TravelTemplate $foundProgramItem
+                 */
                 foreach ($foundProgramsList as $foundProgramItemId => $foundProgramItem) {
                         // depending on general evaluation we limit number of travels shown 
                         // to a percent of the limit

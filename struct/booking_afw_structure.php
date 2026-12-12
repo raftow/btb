@@ -15,6 +15,7 @@ class BtbBookingAfwStructure
 
 
 			$obj->UNIQUE_KEY = array('travel_id', 'crm_customer_id', 'traveler_group_type_id');
+			$obj->OwnedBy = array('module' => "btb", 'afw' => "Travel");
 			$obj->editByStep = true;
 			$obj->editNbSteps = 13;
 			$obj->showQeditErrors = true;
@@ -41,7 +42,7 @@ class BtbBookingAfwStructure
 		'id' => array(
 			'STEP' => 0,
 			'SHOW' => true,
-			'RETRIEVE' => true,
+			'RETRIEVE' => false,
 			'EDIT' => false,
 			'TYPE' => 'PK',
 			'SEARCH-BY-ONE' => '',
@@ -95,6 +96,15 @@ class BtbBookingAfwStructure
 			'ERROR-CHECK' => true,
 		),
 
+		'work_branch_id' => array(
+			'SHORTNAME' => 'branch',
+			'TYPE' => 'FK',
+			'ANSWER' => 'work_branch',
+			'ANSMODULE' => 'btb',
+			'RETRIEVE' => true,
+			'STEP' => 99,
+		),
+
 		'travel_id' => array(
 			'STEP' => 1,
 			'FGROUP' => 'travel',
@@ -102,7 +112,7 @@ class BtbBookingAfwStructure
 			'SEARCH' => false,
 			'QSEARCH' => false,
 			'SHOW' => true,
-			'RETRIEVE' => false,
+			'RETRIEVE' => true,
 			'EDIT' => true,
 			'QEDIT' => false,
 			'CSS' => 'width_pct_66',
@@ -129,7 +139,7 @@ class BtbBookingAfwStructure
 			'FGROUP' => 'travel',
 			'SHORTNAME' => 'residence',
 			'SHOW' => true,
-			'RETRIEVE' => true,
+			'RETRIEVE' => false,
 			'EDIT' => true,
 			'QEDIT' => false,
 			'SIZE' => 32,
@@ -181,7 +191,7 @@ class BtbBookingAfwStructure
 			'SEARCH' => false,
 			'QSEARCH' => false,
 			'SHOW' => true,
-			'RETRIEVE' => true,
+			'RETRIEVE' => false,
 			'EDIT' => true,
 			'QEDIT' => false,
 			'CSS' => 'width_pct_25',
@@ -467,7 +477,7 @@ class BtbBookingAfwStructure
 			'SIZE' => 'AREA',
 			'MAXLENGTH' => 32,
 			'CATEGORY' => 'SHORTCUT',
-			'SHORTCUT' => 'travel_id.work_branch_id.conditions',
+			'SHORTCUT' => 'work_branch_id.conditions',
 			'UTF8' => true,
 			'TYPE' => 'TEXT',
 			'FORMAT' => 'TOHTML',
@@ -538,20 +548,7 @@ class BtbBookingAfwStructure
 		/*
 		*/
 
-		'work_branch_id' => array(
-			'SHORTNAME' => 'branch',
-			'TYPE' => 'FK',
-			'ANSWER' => 'work_branch',
-			'ANSMODULE' => 'btb',
-			'CATEGORY' => 'SHORTCUT',
-			'SHORTCUT' => 'travel_id.work_branch_id',
-			'SEARCH-BY-ONE' => '',
-			'DISPLAY' => '',
-			'STEP' => 1,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-			'CSS' => 'width_pct_100',
-		),
+
 
 		'company_id' => array(
 			'SHORTNAME' => 'company',
@@ -559,7 +556,7 @@ class BtbBookingAfwStructure
 			'ANSWER' => 'work_branch',
 			'ANSMODULE' => 'btb',
 			'CATEGORY' => 'SHORTCUT',
-			'SHORTCUT' => 'travel_id.work_branch_id.parent_id',
+			'SHORTCUT' => 'work_branch_id.parent_id',
 			'SEARCH-BY-ONE' => '',
 			'DISPLAY' => '',
 			'STEP' => 1,
@@ -878,8 +875,9 @@ class BtbBookingAfwStructure
 			'EDIT' => true,
 			'TYPE' => 'TEXT',
 			'CATEGORY' => 'FORMULA',
+			'FORMULA-EASY' => false,
 			'READONLY' => true,
-			'RETRIEVE' => true,
+			'RETRIEVE' => false,
 			'SEARCH-BY-ONE' => '',
 			'DISPLAY' => true,
 			'MANDATORY' => true,
@@ -1510,6 +1508,7 @@ class BtbBookingAfwStructure
 			'TYPE' => 'TEXT',
 			'READONLY' => true,
 			'CATEGORY' => 'FORMULA',
+			'FORMULA-EASY' => true,
 			'SEARCH-BY-ONE' => '',
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',

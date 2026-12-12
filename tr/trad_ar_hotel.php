@@ -23,6 +23,8 @@ class HotelArTranslator
                 $trad["hotel"]["location"] = "الموقع على الخرائط";
                 $trad["hotel"]["distance"] = "المسافة على الحرم";
 
+                $trad["hotel"]["custom_prices"] = "أسعار مخصصة لهذا الفندق";
+
                 $trad["hotel"]["roombed_men"] = "أنواع السكن المتوفرة";
                 $trad["hotel"]["week_period_men"] = "الفترات الأسبوعية المسموح بها";
                 $trad["hotel"]["period_type_men"] = "الفترات السنوية المسموح بها";

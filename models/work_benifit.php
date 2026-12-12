@@ -62,6 +62,16 @@ class WorkBenifit extends BtbObject
       } else return null;
    }
 
+   public function select_visibilite_horizontale($dropdown = false)
+   {
+      // VH for branch
+      $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+      $this->where($branchIsCond);
+      $selects = [];
+      $this->select_visibilite_horizontale_default($dropdown, $selects);
+   }
+
+
    /**
     * @param int $work_branch_id
     * @param int $level_enum

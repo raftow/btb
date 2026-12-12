@@ -31,3 +31,5 @@ $messages["too early for opening booking"] = "الوقت مبكر جدا على 
 
 $messages["related_object_title"] = "الحجز/التذكرة المتعلقة بالطلب";
 $messages["The auto-generation of vehicles for this category of vehicle is not implemented yet"] = "لم يتم بعد تطوير خاصية التوليد التلقائي للمركبات لهذه الفئة من المركبات";
+
+$messages["prices have been copied from the hotel"] = "من الأسعار تم نسخها من الفندق";

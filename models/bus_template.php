@@ -51,6 +51,14 @@ class BusTemplate extends BtbObject
                 } else return null;
         }
 
+        public function select_visibilite_horizontale($dropdown = false)
+        {
+                // VH for branch
+                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+                $this->where($branchIsCond);
+                $selects = [];
+                $this->select_visibilite_horizontale_default($dropdown, $selects);
+        }
 
 
         public static function loadByMainIndex($work_branch_id, $bus_model_name, $create_obj_if_not_found = false)

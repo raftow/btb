@@ -1,4 +1,14 @@
-/* CSS Document */
+:root {
+    /* ===== Colors ===== */
+    --brand-first-color: #000;
+    --brand-first-color-light: #7c7c7c;
+    --brand-second-color: #ff7f27;
+    /* second-color used for warning messages and prices */
+    --brand-third-color: #00a2e8;
+    --brand-third-color-dark: #0e7e80;
+    --brand-fourth-color: #aac203;
+    --brand-fifth-color: #2b944c !important;
+}
 
 .modal-header {
     background-color: transparent;
@@ -2013,7 +2023,7 @@ textarea#conditions {
 }
 
 .hzm-method.hzm-method-icon-container.only-border.border-primary {
-    border-color: #ff7f27;
+    border-color: var(--brand-second-color);
 }
 
 .hzm-method.hzm-method-icon-container i {
@@ -2021,7 +2031,7 @@ textarea#conditions {
 }
 
 .hzm-method.hzm-method-icon-container.only-border.border-primary i {
-    color: #ff7f27;
+    color: var(--brand-second-color);
 }
 
 .hzm_module {
@@ -2264,11 +2274,11 @@ span.hzm_city {
 }
 
 .hzm-custom-orange.hzm-custom-icon-container.only-border.border-primary i {
-    color: #ff7f27;
+    color: var(--brand-second-color);
 }
 
 .hzm-custom-orange.hzm-custom-icon-container.only-border.border-primary {
-    border-color: #ff7f27;
+    border-color: var(--brand-second-color);
 }
 
 .hzm-custom-green.hzm-custom-icon-container.only-border.border-primary i {
@@ -2838,6 +2848,8 @@ h1.zz-booker-tab-btn-head {
 
 .col-xs-12 {
     width: 100%;
+    padding-right: 2px;
+    padding-left: 2px;
 }
 
 .mini-booker-link.active {
@@ -2845,7 +2857,7 @@ h1.zz-booker-tab-btn-head {
 }
 
 .mini-booker-link.active {
-    border-bottom: 3px solid #ff7f27;
+    border-bottom: 3px solid var(--brand-second-color);
 }
 
 .mini-booker-link.checked {
@@ -3494,7 +3506,7 @@ cite {
 }
 
 .onebtn.btn-input-red.lh_booker_submit {
-    background: #ff7f27 !important;
+    background-color: var(--brand-third-color) !important;
     border: none !important;
     color: #fff !important;
     border-bottom: none !important;
@@ -4196,7 +4208,7 @@ label {
 */
 
 .booking_filter_header {
-    font-family: saharat, maghreb !important;
+    font-family: title, saharat, maghreb !important;
     color: #ffffff;
     text-shadow: -4px 0px 3px #635f5f;
     font-size: 26px;
@@ -5405,8 +5417,8 @@ other style
 */
 
 .row.booking_filter {
-    background: #000;
-    /* border: #163460 2px solid; */
+    background: var(--brand-first-color);
+    /* border: var(--brand-first-color) 2px solid; 2px solid; */
     padding: 4px 4px 4px 4px;
     /* box-shadow: 4px 4px #81888a8c; */
 }
@@ -5613,13 +5625,13 @@ select.nb_travelers {
 }
 
 .booking_info {
-    color: #0a920b;
+    color: var(--brand-first-color);
     font-size: 120%;
 }
 
 .booking_warning {
     color: #f3f4fa;
-    background-color: #f46406d6;
+    background-color: var(--brand-second-color);
     font-size: 120%;
     margin: 10px;
     padding: 10px;
@@ -5657,20 +5669,21 @@ a.book_me>h6 {
 
 a.show_me>h6 {
     text-decoration: none;
-    color: #000;
+    color: var(--brand-first-color-light);
     font-size: 16px;
 }
 
 button.btn.show_me {
     background-color: transparent !important;
-    color: #000 !important;
+    color: var(--brand-first-color-light) !important;
     width: auto !important;
     margin-bottom: 14px;
-    border: 1px solid #000;
+    border: 1px solid var(--brand-first-color-light);
 }
 
 button.btn.show_me:hover {
-    background-color: #51b110 !important;
+    background-color: var(--brand-fourth-color) !important;
+    border-color: var(--brand-fourth-color) !important;
 }
 
 .footer_bg {
@@ -6103,10 +6116,10 @@ span.btb_time {
 }
 
 span.btb_price {
-    font-family: Montserrat !important;
+    font-family: cursive !important;
     font-size: 22px !important;
-    font-weight: normal !important;
-    color: #ee540a !important;
+    font-weight: bold !important;
+    color: var(--brand-second-color) !important;
     padding: 0px 2px 0px 2px;
     vertical-align: middle;
     border-bottom: 2px solid #000000;
@@ -7452,7 +7465,7 @@ input#mobile[readonly] {
 
 a#switch_customer {
     float: left;
-    background-color: #ff7f27;
+    background-color: var(--brand-second-color);
     color: white;
     padding: 9px;
     height: 42px;
@@ -7469,7 +7482,7 @@ a#switch_customer {
 }
 
 .evaluation.stars-3 {
-    color: #ff7f27;
+    color: var(--brand-second-color);
 }
 
 .evaluation.stars-4 {

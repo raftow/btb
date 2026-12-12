@@ -582,7 +582,6 @@ class BtbBusAfwStructure
 			'EDIT' => true,
 			'QEDIT' => false,
 			'CSS' => 'width_pct_25',
-			'SHORTNAME' => 'customized',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
 			'UTF8' => false,

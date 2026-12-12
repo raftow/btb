@@ -33,7 +33,7 @@ $use_city_pictures = false;
                                                 </div>
                                         </div>
                                 </div>
-                                <div class="select-travel grid-gutter-small mb-10">
+                                <div class="select-travel grid-gutter-small">
                                         <!--
                                         <div class="row zz-booker-nav">							
                                                 <div class="col-sm-12 col-xs-12 mb5">								

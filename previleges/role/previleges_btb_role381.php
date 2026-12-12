@@ -1,30 +1,30 @@
 <?php
 
-	$role_info[381] = array (
+$role_info[381] = array(
   'code' => 'goal-companies',
-  'name' => 
-  array (
-    'ar' => 'الشركات',
+  'name' =>
+  array(
+    'ar' => 'الشركاء',
     'en' => 'Companies',
   ),
-  'menu' => 
-  array (
+  'menu' =>
+  array(
     'need_admin' => false,
     'id' => '381',
-    'menu_name_ar' => 'الشركات',
+    'menu_name_ar' => 'الشركاء',
     'menu_name_en' => 'Companies',
     'page' => 'main.php?Main_Page=fm.php&a=1272&r=381',
     'css' => 'info',
     'icon' => ' icon-381',
     'showme' => true,
-    'items' => 
-    array (
+    'items' =>
+    array(
       104742 => '999',
       104616 => '999',
       104736 => '999',
     ),
-    'otherbfs' => 
-    array (
+    'otherbfs' =>
+    array(
       104611 => '999',
       104612 => '999',
       104613 => '999',
@@ -41,9 +41,8 @@
       104740 => '999',
       104742 => '999',
     ),
-    'sub-folders' => 
-    array (
-    ),
+    'sub-folders' =>
+    array(),
   ),
 );
-	include "previleges_btb_role381_special.php";
+include "previleges_btb_role381_special.php";

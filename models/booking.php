@@ -35,6 +35,15 @@ class Booking extends BtbObject
                 } else return null;
         }
 
+        public function select_visibilite_horizontale($dropdown = false)
+        {
+                // VH for branch
+                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+                $this->where($branchIsCond);
+                $selects = [];
+                $this->select_visibilite_horizontale_default($dropdown, $selects);
+        }
+
         public static function loadMyTickets(int $customer_id)
         {
                 $obj = new Booking();
@@ -58,11 +67,12 @@ class Booking extends BtbObject
                 else return array();
         }
 
-        public static function loadByMainIndex(int $travel_id, int $crm_customer_id, int $traveler_group_type_id, bool $create_obj_if_not_found = false)
+        public static function loadByMainIndex(int $travel_id, int $crm_customer_id, int $traveler_group_type_id, bool $create_obj_if_not_found = false, int $work_branch_id = 0)
         {
                 if (!$travel_id) throw new AfwRuntimeException("loadByMainIndex : travel_id is mandatory field");
                 if (!$crm_customer_id) throw new AfwRuntimeException("loadByMainIndex : crm_customer_id is mandatory field");
                 if (!$traveler_group_type_id) throw new AfwRuntimeException("loadByMainIndex : traveler_group_type_id is mandatory field");
+                if (!$work_branch_id and $create_obj_if_not_found) throw new AfwRuntimeException("loadByMainIndex : work_branch_id is mandatory field when create_obj_if_not_found is true");
 
 
                 $obj = new Booking();
@@ -71,12 +81,17 @@ class Booking extends BtbObject
                 $obj->select("traveler_group_type_id", $traveler_group_type_id);
 
                 if ($obj->load()) {
-                        if ($create_obj_if_not_found) $obj->activate();
+                        if ($create_obj_if_not_found) {
+                                $obj->set("work_branch_id", $work_branch_id);
+                                $obj->activate();
+                        }
                         return $obj;
                 } elseif ($create_obj_if_not_found) {
                         $obj->set("travel_id", $travel_id);
                         $obj->set("crm_customer_id", $crm_customer_id);
                         $obj->set("traveler_group_type_id", $traveler_group_type_id);
+                        $obj->set("work_branch_id", $work_branch_id);
+                        $obj->set("travel_id", $travel_id);
 
                         $obj->insertNew();
                         if (!$obj->id) return null; // means beforeInsert rejected insert operation
@@ -85,13 +100,18 @@ class Booking extends BtbObject
                 } else return null;
         }
 
-        public static function createOrUpdateBooking(int $travel_id, int $crm_customer_id, int $traveler_group_type_id, int $travelers_nb, int $beds_nb, $group_num = 1)
+        public static function createOrUpdateBooking(int $travel_id, int $crm_customer_id, int $traveler_group_type_id, int $travelers_nb, int $beds_nb, int $group_num, int $work_branch_id)
         {
                 if (!$travel_id) throw new RuntimeException("loadByMainIndex : travel_id is mandatory field");
                 if (!$crm_customer_id) throw new RuntimeException("loadByMainIndex : crm_customer_id is mandatory field");
+                if (!$traveler_group_type_id) throw new RuntimeException("loadByMainIndex : traveler_group_type_id is mandatory field");
+                if (!$work_branch_id) throw new RuntimeException("loadByMainIndex : work_branch_id is mandatory field");
+                if (!$travelers_nb or ($travelers_nb <= 0)) throw new RuntimeException("loadByMainIndex : travelers_nb should be > 0");
+                if (!$beds_nb or ($beds_nb <= 0)) throw new RuntimeException("loadByMainIndex : beds_nb should be > 0");
+                if (!$group_num or ($group_num <= 0)) throw new RuntimeException("loadByMainIndex : group_num should be > 0");
 
                 $customerObj = CrmCustomer::loadById($crm_customer_id);
-                $bookingObj = self::loadByMainIndex($travel_id, $customerObj->id, $traveler_group_type_id, $create_obj_if_not_found = true);
+                $bookingObj = Booking::loadByMainIndex($travel_id, $customerObj->id, $traveler_group_type_id, $create_obj_if_not_found = true, $work_branch_id);
 
                 $bookingObj->set("customer_gender_id", $customerObj->valGender_id());
                 $bookingObj->set("crm_customer_id", $customerObj->id);
@@ -1353,8 +1373,50 @@ class Booking extends BtbObject
                 return $tsObj->count();
         }
 
-        public function calcMy_seats_booked($what = 'value', $separator = '-')
+        public function calcMy_seats_booked($what = 'value'): int
         {
+                $seats_bus1 = trim(trim($this->getVal("seats_bus1")), "-");
+                $seats_bus2 = trim(trim($this->getVal("seats_bus2")), "-");
+                $seats_bus3 = trim(trim($this->getVal("seats_bus3")), "-");
+
+                $seats_bus1_count = $seats_bus1 ? count(explode("-", $seats_bus1)) : 0;
+                $seats_bus2_count = $seats_bus2 ? count(explode("-", $seats_bus2)) : 0;
+                $seats_bus3_count = $seats_bus3 ? count(explode("-", $seats_bus3)) : 0;
+
+                return $seats_bus1_count + $seats_bus2_count + $seats_bus3_count;
+        }
+
+
+        public function getSeatsDescription($langue = "ar")
+        {
+                $descr = "";
+                $seats_bus1 = trim(trim($this->getVal("seats_bus1")), "-");
+                $seats_bus2 = trim(trim($this->getVal("seats_bus2")), "-");
+                $seats_bus3 = trim(trim($this->getVal("seats_bus3")), "-");
+
+                if ($seats_bus1) $descr .= "bus 1 : $seats_bus1 / ";
+                if ($seats_bus2) $descr .= "bus 2 : $seats_bus2 / ";
+                if ($seats_bus3) $descr .= "bus 3 : $seats_bus3 / ";
+
+                return $descr;
+        }
+
+        public function getDetailedSeatsDescription($langue = "ar")
+        {
+                $descr = "";
+                for ($busNum = 1; $busNum <= 3; $busNum++) {
+                        $busObj = $this->het("travel_bus$busNum" . "_id");
+                        if ($busObj) {
+                                $seats_bus = trim(trim(trim($this->getVal("seats_bus$busNum")), "-"));
+                                if ($seats_bus) $descr .= $busObj->getNodeDisplay($langue) . " &larr; [" . $seats_bus . "]";
+                        }
+                }
+                return $descr;
+        }
+
+        public function my_seats_booked()
+        {
+                $separator = '-';
                 $booking_id = $this->getId();
 
                 $tbus1_id = $this->getVal("travel_bus1_id");
@@ -1883,12 +1945,20 @@ class Booking extends BtbObject
                 if (!$langue) $langue = $lang;
 
                 if (!$this->estPaid()) {
-                        $nbSeats = $this->countSeatsBooked();
+                        // عملية الدفع لم تبدأ بعد
+                        $nbSeats = $this->calcMy_seats_booked();
                         $descSeats = $this->getSeatsDescription($langue);
                         if ((!$nbSeats) or (!$descSeats)) $status = "new";
                         else $status = "not_paid";
-                } elseif (!$this->estConfirmed()) $status = "paid";
-                else $status = "confirmed";
+                } else {
+                        // جاري الدفع أي إما أن العميل يزعم
+                        // عملية الدفع عبر التحويل البنكي أو
+                        // أن العميل دفع عبر الدفع الالكتروني ولكن لم يتم تأكيد الدفع بعد
+                        // وبعد تأكيد الدفع من قبل موظف المالية يصبح مؤكد
+
+                        if (!$this->estConfirmed()) $status = "paid"; // تم الدفع ولكن لم يتم تأكيد الدفع بعد
+                        else $status = "confirmed"; // الدفع مؤكد
+                }
 
                 if (!$translate) return $status;
                 else return $this->translate("status.$status");
@@ -2104,18 +2174,7 @@ class Booking extends BtbObject
         }
 
 
-        public function getSeatsDescription($langue = "ar")
-        {
-                $descr = "";
-                for ($busNum = 1; $busNum <= 3; $busNum++) {
-                        $busObj = $this->het("travel_bus$busNum" . "_id");
-                        if ($busObj) {
-                                $seats_bus = trim(trim(trim($this->getVal("seats_bus$busNum")), "-"));
-                                if ($seats_bus) $descr .= $busObj->getNodeDisplay($langue) . " &larr; [" . $seats_bus . "]";
-                        }
-                }
-                return $descr;
-        }
+
 
         public function sakanOk()
         {

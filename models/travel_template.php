@@ -70,6 +70,16 @@ class TravelTemplate extends BtbObject
         } else return null;
     }
 
+    public function select_visibilite_horizontale($dropdown = false)
+    {
+        // VH for branch
+        $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+        $this->where($branchIsCond);
+        $selects = [];
+        $this->select_visibilite_horizontale_default($dropdown, $selects);
+    }
+
+
 
     protected function initObject()
     {
@@ -478,6 +488,7 @@ class TravelTemplate extends BtbObject
         else return [$base_price, $report_bus_example . "<br>" . $report_travel_prog . "<br>" . $report];
     }
 
+    /***************************************** */
     public function updateSeatPricing($lang = "ar", $reset_all = true)
     {
         $ttsprCount = 0;
@@ -485,11 +496,14 @@ class TravelTemplate extends BtbObject
         list($wp_min, $wp_max) = $this->myWeekPeriod();
         $workBranchObj = $this->het("work_branch_id");
         $wbYperiodList = $workBranchObj->get("yperiodList");
+        $wbYperiodCount = count($wbYperiodList);
+        $wbYperiodCountReport = $wbYperiodCount ? "$wbYperiodCount مواسم" : "لا يوجد مواسم";
         $price_report_arr = [];
         $seat_category_men = $workBranchObj->getVal("seat_category_men");
         $seat_category_men = trim($seat_category_men, ",");
         if (!$seat_category_men) $seat_category_men = "1,2";
         $seat_category_arr = explode(",", $seat_category_men);
+        $period_all_report = "wp[$wp_min => $wp_max] tp[1,2] [$wbYperiodCountReport]";
         foreach ($seat_category_arr as $seat_categ) {
             for ($weekPeriod = $wp_min; $weekPeriod <= $wp_max; $weekPeriod++) {
                 for ($typePeriod = 1; $typePeriod <= 2; $typePeriod++) {
@@ -539,6 +553,7 @@ class TravelTemplate extends BtbObject
         $price_report = implode("<br>\n", $price_report_arr);
 
         return array("", " بحمد الله التقرير كالتالي <br>\n
+        الفترات والمواسم : $period_all_report <br>\n
         $ttsprCountUpdate موجودة مسيقا <br>\n
         $ttsprCount تسعيرة جديدة تم انشاؤها.<br>\n
         تم الاعتماد في حساب الأسعار على التفاصيل التالية <br>\n
@@ -2089,9 +2104,12 @@ class TravelTemplate extends BtbObject
         return $departureGDateList;
     }
 
-    public function getTravelList($status_id, $start_date, $end_date, $my_limit)
+    public function getTravelList(int $status_id, string $start_date, string $end_date, int $my_limit)
     {
-        $travelList = $this->relTravelList()->resetWhere("travel_gdate >= '$start_date' 
+        // VH for branch
+        $branchIsCond = WorkBranch::getCurrentBranchIdsCond();
+
+        $travelList = $this->relTravelList()->resetWhere("$branchIsCond and travel_gdate >= '$start_date' 
                                                                         and travel_gdate <= '$end_date' 
                                                                         and travel_status_id in ($status_id)")->orderBy("travel_gdate asc")->limit($my_limit)->getList($sql_only = false);
 

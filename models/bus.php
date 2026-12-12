@@ -56,6 +56,16 @@ class Bus extends BtbObject
                 } else return null;
         }
 
+        public function select_visibilite_horizontale($dropdown = false)
+        {
+                // VH for branch
+                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+                $this->where($branchIsCond);
+                $selects = [];
+                $this->select_visibilite_horizontale_default($dropdown, $selects);
+        }
+
+
         /*
         rafik : what to put in $bus_code because it is not unique if the bus is an example ?
         response : $this->set("bus_code", "EXAMPLE-".$this->getId());        
@@ -743,7 +753,7 @@ class Bus extends BtbObject
         public function copyPricingFrom($busSource, $mode_force = false)
         {
                 $pp_nb = 0;
-                if ((!$this->sureIs("customized")) or $mode_force) {
+                if ((!$this->sureIs("custom_prices")) or $mode_force) {
                         $file_dir_name = dirname(__FILE__);
 
                         foreach ($busSource->get("busPricingList") as $busPricingItem) {
@@ -1044,7 +1054,7 @@ class Bus extends BtbObject
 
         public function pricesAreUpdatable()
         {
-                return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("customized")));
+                return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("custom_prices")));
         }
 
         // attribute can be modified by user in some specific context
@@ -1059,7 +1069,7 @@ class Bus extends BtbObject
                      if(!$default_can_update) throw new AfwRuntimeException("by default you can not update");
                      echo "<br> pricesInherited = ".$this->pricesInherited();
                      echo "<br> pricesCanBeCustomized = ".$this->pricesCanBeCustomized();
-                     echo "<br> estCustomized = ".$this->sureIs("customized");
+                     echo "<br> estCustomized = ".$this->sureIs("custom_prices");
                      throw new AfwRuntimeException("<br> default_can_update = ".var_export($default_can_update,true));
 
                }*/
@@ -1116,9 +1126,9 @@ class Bus extends BtbObject
                 if ($attribute == "custom_prices") return ($this->pricesInherited() and $this->priceCustomizatiomHaveSens());
                 if ($attribute == "seatsCategDiv") return (count($this->getMyBusSeatCategoryList()) > 0);
                 /*
-              if($attribute=="account_company_id") return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("customized"))); 
-              if($attribute=="busPricingList")     return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("customized"))); 
-              if($attribute=="prices_expiry_date") return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("customized")));  
+              if($attribute=="account_company_id") return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("custom_prices"))); 
+              if($attribute=="busPricingList")     return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("custom_prices"))); 
+              if($attribute=="prices_expiry_date") return ((!$this->pricesInherited()) or ($this->pricesCanBeCustomized() and $this->sureIs("custom_prices")));  
               */
 
 

@@ -9,6 +9,7 @@ class BookingArTranslator
         $trad["booking"]["booking.single"] = "حجز";
         $trad["booking"]["booking.new"] = "جديد(ة)";
         $trad["booking"]["booking"] = "الحجوزات";
+        $trad["booking"]["work_branch_id"] = "الشركة";
         $trad["booking"]["travel_id"] = "الرحلة";
         $trad["booking"]["idn_type_id"] = "نوع الهوية";
         $trad["booking"]["idn"] = "رقم الهوية";
@@ -23,8 +24,9 @@ class BookingArTranslator
         $trad["booking"]["status"] = "حالة الحجز";
         $trad["booking"]["status.new"] = "غير مكتمل";
         $trad["booking"]["status.not_paid"] = "محجوز";
-        $trad["booking"]["status.paid"] = "مدفوع";
-        $trad["booking"]["status.confirmed"] = "مؤكد";
+        $trad["booking"]["status.paid"] = "جاري الدفع";  // إما أن العميل يزعم عملية الدفع عبر التحويل البنكي أو أن العميل دفع عبر الدفع الالكتروني ولكن لم يتم تأكيد الدفع بعد
+        $trad["booking"]["status.confirmed"] = "الدفع مؤكد";
+
         $trad["booking"]["my_seats_booked"] = "المقاعد المحجوزة";
 
         $trad["booking"]["status_date"] = "تاريخ الحالة";

@@ -566,7 +566,7 @@ class BtbWorkBranchAfwStructure
 			'EDIT' => true,
 			'QEDIT' => false,
 			'SIZE' => 'AREA',
-			'MAXLENGTH' => 500,
+			'MAXLENGTH' => 5000,
 			'MANDATORY' => true,
 			'UTF8' => true,
 			'TYPE' => 'TEXT',

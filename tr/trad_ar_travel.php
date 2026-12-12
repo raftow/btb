@@ -2,7 +2,7 @@
 $trad["travel"]["travel.single"] = "رحلة";
 $trad["travel"]["travel.new"] = "جديد(ة)";
 $trad["travel"]["travel"] = "الرحلات";
-$trad["travel"]["work_branch_id"] = "شركة الأسفار";
+$trad["travel"]["work_branch_id"] = "الشركة السياحية";
 $trad["travel"]["travel_name"] = "مسمى الرحلة";
 $trad["travel"]["travel_date"] = "تاريخ المغادرة هـ";
 $trad["travel"]["travel_gdate"] = "تاريخ المغادرة م";

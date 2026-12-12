@@ -36,6 +36,18 @@ class WorkBranch extends BtbObject
         } else return null;
     }
 
+    public function select_visibilite_horizontale($dropdown = false)
+    {
+
+        // VH for branch
+        $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.id");
+        $this->where($branchIsCond);
+        $selects = [];
+        $this->select_visibilite_horizontale_default($dropdown, $selects);
+    }
+
+
+
     public static function loadAllFromHrm()
     {
         $nb_i = 0;
@@ -135,14 +147,14 @@ class WorkBranch extends BtbObject
             else $id_sh_type = 6;
             $orgunitObj->set("id_sh_parent", $parent_id);
             $orgunitObj->set("id_sh_type", $id_sh_type);
-            $orgunitObj->set("titre_short_en", $this->getVal("name_en"));
-            $orgunitObj->set("titre_short", $this->getVal("name_ar"));
-            $orgunitObj->set("titre_en", $this->getVal("name_en"));
-            $orgunitObj->set("titre", $this->getVal("name_ar"));
-            $orgunitObj->set("id_domain", 15);
-            $orgunitObj->commit();
-            if (!$orgunitObj->getId()) throw new AfwRuntimeException("failed to insert orgunit (crm_code = $crm_code) ");
         }
+        $orgunitObj->set("titre_short_en", $this->getVal("name_en"));
+        $orgunitObj->set("titre_short", $this->getVal("name_ar"));
+        $orgunitObj->set("titre_en", $this->getVal("name_en"));
+        $orgunitObj->set("titre", $this->getVal("name_ar"));
+        $orgunitObj->set("id_domain", 15);
+        $orgunitObj->commit();
+
 
         if ($this->getVal("org" . "unit_id") != $orgunitObj->getId()) {
             $this->set("org" . "unit_id", $orgunitObj->getId());
@@ -278,11 +290,16 @@ class WorkBranch extends BtbObject
             $action = $branchObj->is_new ? "created" : "updated";
             $infos_arr[] = "Branch $branch_name_en $action";
             list($error, $info) = $branchObj->copyMotherSettings($lang);
-            $branchObj->set("branch_city_mfk", ",");
-            $branchObj->set("branch", "Y");
-            $branchObj->commit();
             if ($error) $error_arr[] = $error;
             if ($info) $info_arr[] = $info;
+            list($error, $info) = $branchObj->importParentPricesConfig($lang);
+            if ($error) $error_arr[] = $error;
+            if ($info) $info_arr[] = $info;
+
+            $branchObj->set("branch_city_mfk", ",");
+            $branchObj->set("branch", "Y");
+            $branchObj->set("city_id", $cityItem->id);
+            $branchObj->commit();
         }
 
 
@@ -438,6 +455,15 @@ class WorkBranch extends BtbObject
         return $otherLinksArray;
     }
 
+    public function beforeMaj($id, $fields_updated)
+    {
+        if ($fields_updated["city_mfk"] or $fields_updated["city_id"]) {
+            $this->addInMfk("city_mfk", $this->getVal("city_id"));
+        }
+
+        return true;
+    }
+
     public function copyMainPartnerPrograms($lang = "ar")
     {
         $errors_arr = [];
@@ -581,6 +607,34 @@ class WorkBranch extends BtbObject
 
             if (count($errors_arr) > 0) return array(implode("<br>\n", $errors_arr), "");
             else return array("", "تم بحمد الله نسخ $bCount  من المركبات الجديدة و تحديث $bCountUpdate  من المركبات الموجودة سابقا  من الشركة الأم " . $parentObj->getDisplay($lang) . " إلى الفرع " . $this->getDisplay($lang));
+        } else {
+
+            return array("Please define parent company", "");
+        }
+    }
+
+    public function copyMotherHotels($lang = "ar")
+    {
+        $parentObj = $this->het("parent_id");
+
+        $errors_arr = array();
+        $hCount = 0;
+        $hCountUpdate = 0;
+
+        if ($parentObj) {
+            $hotelList = $parentObj->get("hotelList");
+            /**
+             * @var Hotel $hotelItem
+             */
+            foreach ($hotelList as $hotelItem) {
+                list($error, $info, $bObj) = $hotelItem->copyMeToOtherCompany($this->getId());
+                if ($error) $errors_arr[] = $error;
+                if ($hotelItem->is_new) $hCount++;
+                else $hCountUpdate++;
+            }
+
+            if (count($errors_arr) > 0) return array(implode("<br>\n", $errors_arr), "");
+            else return array("", "تم بحمد الله نسخ $hCount  من الفنادق الجديدة و تحديث $hCountUpdate  من الفنادق الموجودة سابقا  من الشركة الأم " . $parentObj->getDisplay($lang) . " إلى الفرع " . $this->getDisplay($lang));
         } else {
 
             return array("Please define parent company", "");
@@ -840,73 +894,88 @@ class WorkBranch extends BtbObject
         if (true) {
             if ($this->estActive()) {
 
-                if ($this->isBranch()) {
-                    if (($objme->isAdmin()) or ($objme->hasRole("btb", 333))) {
+
+                if (($objme->isAdmin()) or ($objme->hasRole("btb", 333))) {
 
 
-                        $color = "green";
-                        $title_ar = "نسخ برامج الشركة الأم";
-                        $pbms["xc123Z"] = array(
-                            "METHOD" => "copyMotherPrograms",
-                            "COLOR" => $color,
-                            "LABEL_AR" => $title_ar,
-                            "PUBLIC" => true,
-                            "BF-ID" => "",
-                            "HZM-SIZE" => 12,
-                            "STEP" => 8,
-                        );
+                    $color = "green";
+                    $title_ar = "نسخ برامج الشركة الأم";
+                    $pbms["xc123Z"] = array(
+                        "METHOD" => "copyMotherPrograms",
+                        "COLOR" => $color,
+                        "LABEL_AR" => $title_ar,
+                        "PUBLIC" => true,
+                        "BF-ID" => "",
+                        "HZM-SIZE" => 12,
+                        "STEP" => 8,
+                    );
 
-                        $color = "green";
-                        $title_ar = "نسخ إعدادات العمل من الشركة الأم";
-                        $pbms["hh1Ob5"] = array(
-                            "METHOD" => "copyMotherSettings",
-                            "COLOR" => $color,
-                            "LABEL_AR" => $title_ar,
-                            "PUBLIC" => true,
-                            "BF-ID" => "",
-                            "HZM-SIZE" => 12,
-                            "STEP" => 2,
-                        );
+                    $color = "green";
+                    $title_ar = "نسخ إعدادات العمل من الشركة الأم";
+                    $pbms["hh1Ob5"] = array(
+                        "METHOD" => "copyMotherSettings",
+                        "COLOR" => $color,
+                        "LABEL_AR" => $title_ar,
+                        "PUBLIC" => true,
+                        "BF-ID" => "",
+                        "HZM-SIZE" => 12,
+                        "STEP" => 2,
+                    );
 
-                        $color = "blue";
-                        $title_ar = "نسخ إعدادات الأسعار من الشركة الأم";
-                        $pbms["hpr18t"] = array(
-                            "METHOD" => "importParentPricesConfig",
-                            "COLOR" => $color,
-                            "LABEL_AR" => $title_ar,
-                            "PUBLIC" => true,
-                            "BF-ID" => "",
-                            "HZM-SIZE" => 12,
-                            "STEP" => 10,
-                        );
+                    $color = "blue";
+                    $title_ar = "نسخ إعدادات الأسعار من الشركة الأم";
+                    $pbms["hpr18t"] = array(
+                        "METHOD" => "importParentPricesConfig",
+                        "COLOR" => $color,
+                        "LABEL_AR" => $title_ar,
+                        "PUBLIC" => true,
+                        "BF-ID" => "",
+                        "HZM-SIZE" => 12,
+                        "STEP" => 10,
+                    );
+
+
+                    $color = "yellow";
+                    $title_ar = "استيراد/تحديث الفنادق من الشركة الأم";
+                    $methodName = "copyMotherHotels";
+                    $pbms[AfwStringHelper::hzmEncode($methodName)] = array(
+                        "METHOD" => $methodName,
+                        "COLOR" => $color,
+                        "LABEL_AR" => $title_ar,
+                        "PUBLIC" => true,
+                        "BF-ID" => "",
+                        "HZM-SIZE" => 12,
+                        "STEP" => $this->stepOfAttribute("hotelList"),
+                    );
 
 
 
-                        $color = "blue";
-                        $title_ar = "تحديث اسطول المركبات";
-                        $pbms["hw8ty5"] = array(
-                            "METHOD" => "updateOstool",
-                            "COLOR" => $color,
-                            "LABEL_AR" => $title_ar,
-                            "PUBLIC" => true,
-                            "BF-ID" => "",
-                            "HZM-SIZE" => 12,
-                            "STEP" => $this->stepOfAttribute("busList"),
-                        );
+                    $color = "blue";
+                    $title_ar = "تحديث اسطول المركبات";
+                    $pbms["hw8ty5"] = array(
+                        "METHOD" => "updateOstool",
+                        "COLOR" => $color,
+                        "LABEL_AR" => $title_ar,
+                        "PUBLIC" => true,
+                        "BF-ID" => "",
+                        "HZM-SIZE" => 12,
+                        "STEP" => $this->stepOfAttribute("busList"),
+                    );
 
-                        $color = "yellow";
-                        $title_ar = "نسخ نماذج المركبات من الشركة الأم";
-                        $pbms["hh1Ob5"] = array(
-                            "METHOD" => "copyMotherBusExamples",
-                            "COLOR" => $color,
-                            "LABEL_AR" => $title_ar,
-                            "PUBLIC" => true,
-                            "BF-ID" => "",
-                            "HZM-SIZE" => 12,
-                            "STEP" => $this->stepOfAttribute("exampleBusList"),
-                        );
-                    }
-                } else {
+                    $color = "yellow";
+                    $title_ar = "نسخ نماذج المركبات من الشركة الأم";
+                    $methodName = "copyMotherBusExamples";
+                    $pbms[AfwStringHelper::hzmEncode($methodName)] = array(
+                        "METHOD" => $methodName,
+                        "COLOR" => $color,
+                        "LABEL_AR" => $title_ar,
+                        "PUBLIC" => true,
+                        "BF-ID" => "",
+                        "HZM-SIZE" => 12,
+                        "STEP" => $this->stepOfAttribute("exampleBusList"),
+                    );
+                }
+                if ($this->isMother()) {
 
                     $color = "green";
                     $title_ar = "إنشاء/تحديث فروع الشركة";
@@ -1548,6 +1617,10 @@ class WorkBranch extends BtbObject
         $war_arr = [];
 
         $companyParentObj = $this->het("parent_id");
+        if (!$companyParentObj) return ["NO company parent", ""];
+
+        $this->set("seat_category_men", $companyParentObj->getVal("seat_category_men"));
+        $this->commit();
 
         if (!$companyParentObj) {
             $err_arr[] = "No parent company for this company";
@@ -1670,7 +1743,7 @@ class WorkBranch extends BtbObject
         list($crm_code,) = explode("-", $this->getVal("company_code"));
         if (!$crm_code) {
             $orgunitObj = $this->het("orgunit_id");
-            $crm_code = $orgunitObj->getVal("crm_code");
+            $crm_code = $orgunitObj->getCompanyCrmCode();
         }
 
         if (!$crm_code) {
@@ -1689,5 +1762,47 @@ class WorkBranch extends BtbObject
         if ($this->id == 1) return 5;
         if ($this->id == 2) return 5;
         return $this->id % 4 + 1;
+    }
+
+    public static function getBranchIdsFromBranchCode(string $branch_code): string
+    {
+        $branch_code = trim($branch_code);
+        if (!$branch_code) return "0";
+
+        $branchObj = new WorkBranch();
+        $branchObj->where("company_code like '$branch_code%' and active='Y'");
+        $ids_arr = $branchObj->loadCol("id");
+        return implode(",", $ids_arr);
+    }
+
+    public static function getMainBranchFromBranchCode(string $branch_code): WorkBranch|null
+    {
+        $branch_code = trim($branch_code);
+        if (!$branch_code) return null;
+
+        $branchObj = new WorkBranch();
+        $branchObj->where("company_code = '$branch_code' and active='Y'");
+        if ($branchObj->load()) return $branchObj;
+        return null;
+    }
+
+    public static function getCurrentBranchIds(): string
+    {
+        list($branch_code,) = AfwSession::currentBranchCode();
+        if ($branch_code == "bisat") return "";
+        return WorkBranch::getBranchIdsFromBranchCode($branch_code);
+    }
+
+    public static function getCurrentMainBranch(): WorkBranch|null
+    {
+        list($branch_code,) = AfwSession::currentBranchCode();
+        return WorkBranch::getMainBranchFromBranchCode($branch_code);
+    }
+
+    public static function getCurrentBranchIdsCond($col = "work_branch_id"): string
+    {
+        $branchIds = self::getCurrentBranchIds();
+        if (!$branchIds) return "1=1"; // no branch restriction
+        return "$col in (0, $branchIds)";
     }
 }

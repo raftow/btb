@@ -1,4 +1,10 @@
 /* @import url("https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700,800,900");*/
+:root {
+  /* ===== Colors ===== */
+  --brand-first-color: #000;
+  --brand-second-color: #ff7f27;
+  --brand-third-color: #00a2e8;
+}
 
 .front_btb_container {
   float: right;
@@ -115,7 +121,7 @@ header .header-con .header-btn .btn {
   align-items: center;
   height: 32px !important;
   line-height: 32px !important;
-  background-color: #fc5100;
+  background-color: var(--brand-third-color);
   border-radius: 4px;
   font-size: 18px;
   color: #fff;
@@ -142,7 +148,7 @@ header .header-con .header-btn .btn {
 .discound .discound-component .btn:hover,
 footer .top-part .part-con .subscribe-feild .input-field .btn:hover,
 header .header-con .header-btn .btn:hover {
-  background-color: #c97a00;
+  background-color: var(--brand-third-color-dark);
 }
 
 @keyframes cssload-spin {
@@ -1341,11 +1347,11 @@ body.ltr .popup-login .sign-form {
 
 .popup-login .sign-form.fb button {
   margin: 30px auto 30px;
-  background-color: #FC9900;
+  background-color: var(--brand-third-color);
 }
 
 .popup-login .sign-form.fb button:hover {
-  background-color: #c97a00;
+  background-color: var(--brand-third-color-dark);
 }
 
 .popup-login .sign-form .input-field {
@@ -7141,7 +7147,7 @@ body.ltr .ads-component {
 .filter-component .sticky_filter {
   position: sticky;
   position: -webkit-sticky;
-  top: 0;
+  top: 80px;
   width: 100%;
   display: block;
   padding: 8px;
@@ -8704,7 +8710,7 @@ body.ltr .search-component .data-show-desktop .col h5 i {
   font-size: 16px !important;
   margin-right: auto;
   /*max-height: 35px;*/
-  background: #063D7D;
+  background: var(--brand-third-color);
   color: white;
   border-style: none;
   border-radius: 0;
@@ -9089,7 +9095,7 @@ body.ltr .search-component .search-component-form form .closeBtn {
   min-width: 85px !important;
   height: auto !important;
   border-radius: 5px;
-  background-color: #000;
+  background-color: var(--brand-third-color);
   font-size: 18px !important;
   font-weight: normal;
   cursor: pointer;
@@ -9098,7 +9104,7 @@ body.ltr .search-component .search-component-form form .closeBtn {
 }
 
 .search-component .search-component-form form .btn:hover {
-  background-color: #c10230;
+  background-color: var(--brand-third-color-dark);
 }
 
 @media screen and (max-width: 999px) {

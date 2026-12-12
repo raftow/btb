@@ -748,6 +748,12 @@ class BookingController extends AfwStepsController
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 foreach ($request as $key => $value) $$key = $value;
+                /**
+                 * @var Travel $travelObj
+                 * @var Booking $bookingObj
+                 */
+
+
                 $bookingObj = $this->getObject($request, false);
                 if (!$bookingObj) {
                         if (!$customer_id) $this->renderError("saveBookingObject -customer id lost");
@@ -757,7 +763,7 @@ class BookingController extends AfwStepsController
                         if (!$traveler_group_type_id) $this->renderError("saveBookingObject -traveler_group_type_id lost");
 
                         // create a booking for this travel and this customer 
-                        list($bookingObj, $message) = Booking::createOrUpdateBooking($tid, $customer_id, $traveler_group_type_id, $travelers, $beds);
+                        list($bookingObj, $message) = Booking::createOrUpdateBooking($tid, $customer_id, $traveler_group_type_id, $travelers, $beds, 1, $travelObj->getVal("work_branch_id"));
                         $bookingObj->updateCustomerInfo($lang);
                         //throw new AfwRuntimeException("traveler_group_type_id = $traveler_group_type_id, booking->traveler_group_type_id = ".$bookingObj->getVal("traveler_group_type_id")."");
                         if ($message or (!$bookingObj)) $this->renderError("saveBookingObject : $message ");

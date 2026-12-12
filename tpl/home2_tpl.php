@@ -52,7 +52,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                 </div>
                                         </div>
                                 </div>
-                                <div class="select-travel grid-gutter-small mb-10">
+                                <div class="select-travel grid-gutter-small">
                                         <div class="zz-tab-content clearfix">
                                                 <div id="omraAvailabilityTab" class="tab-pane noborder fade in active">
                                                         <form id="mySearchOmraForm" action="i.php" method="POST">

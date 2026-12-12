@@ -479,7 +479,7 @@ class BookerController extends AfwController
 
                 return $custom_scripts;
         }
-        public function omra_ziara($request)
+        public function omra_ziara(array $request)
         {
                 AfwSession::setSessionVar("request_omra_ziara_last", $request);
                 $return_mandatory = true;

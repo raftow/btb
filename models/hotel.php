@@ -59,6 +59,16 @@ class Hotel extends BtbObject
         } else return null;
     }
 
+    public function select_visibilite_horizontale($dropdown = false)
+    {
+        // VH for branch
+        $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+        $this->where($branchIsCond);
+        $selects = [];
+        $this->select_visibilite_horizontale_default($dropdown, $selects);
+    }
+
+
 
     public function score()
     {
@@ -151,12 +161,25 @@ class Hotel extends BtbObject
         $link = array();
 
 
-        list($data[0], $link[0]) = $this->displayAttribute("city_id", false, $lang);
+        // list($data[0], $link[0]) = $this->displayAttribute("city_id", false, $lang);
         list($data["ar"], $link["ar"]) = $this->displayAttribute("name_ar", false, $lang);
         $stars = intval($this->getVal("stars"));
         $stars_html = str_repeat("&starf;", $stars);
 
         return $data[$lang] . " " . $stars_html;
+    }
+
+    public function getDropDownDisplay($lang = "ar")
+    {
+
+        $data = array();
+        $link = array();
+
+
+        list($data[0], $link[0]) = $this->displayAttribute("work_branch_id", false, $lang);
+        $data[1] = $this->getVal("name_$lang");
+
+        return $data[0] . " " . $data[1];
     }
 
 
@@ -182,7 +205,7 @@ class Hotel extends BtbObject
                 $my_id = $this->getId();
                 $link = array();
                 $title = "تحرير وتوظيف الصور";
-                $title_detailed = $title . " لهذه المركبة : " . $displ;
+                $title_detailed = $title . " لهذا الفندق : " . $displ;
                 $link["URL"] = "main.php?Main_Page=afw_mode_qedit.php&cl=HotelFile&currmod=btb&id_origin=$my_id&class_origin=Hotel&module_origin=btb&newo=-1&limit=30&ids=all&fixmtit=$title_detailed&fixmdisable=1&fixm=hotel_id=$my_id&sel_hotel_id=$my_id&return_mode=1&popup=1";
                 $link["TITLE"] = $title;
                 $link["UGROUPS"] = array();
@@ -291,12 +314,26 @@ class Hotel extends BtbObject
             'STEP' => 6,
         );
 
+        $color = "red";
+        $title_ar = "جلب التسعيرات من السوق";
+        $methodName = "getMarketPrices";
+        $pbms[AfwStringHelper::hzmEncode($methodName)] = array(
+            "METHOD" => $methodName,
+            "COLOR" => $color,
+            "LABEL_AR" => $title_ar,
+            "PUBLIC" => true,
+            "BF-ID" => "",
+            'STEP' => 6,
+        );
+
 
 
 
 
         return $pbms;
     }
+
+
 
     /**
      * @param string $rooms_in_floors_spec, example : "1fl=106-110/2fl=211-215" means 
@@ -552,6 +589,32 @@ class Hotel extends BtbObject
         }
 
         return $return;
+    }
+
+
+    public function calcSimilar_hotel($what = 'value', $havePricing = true)
+    {
+        $this_id = $this->id;
+        $distance = $this->getVal("distance");
+        if (!$distance) $distance = 0;
+        $stars = $this->getVal("stars");
+        $city_id = $this->getVal("city_id");
+        $work_branch_id = $this->getVal("work_branch_id");
+        $server_db_prefix = AfwSession::currentDBPrefix();
+
+        $hotelObj = new Hotel();
+        $hotelObj->select("active", 'Y');
+        // $hotelObj->select("approved", 'Y'); // later approved when worked and used for booking in bisat plateform
+        $hotelObj->select("city_id", $city_id); // نفس المدينة
+        $hotelObj->select("stars", $stars); // نفس الفخامة
+        if ($havePricing) $hotelObj->where("id in (select hotel_id from ${server_db_prefix}btb.hotel_pricing where price > 0 and active='Y')"); // يوجد عنده تسعيرات
+        $hotelObj->where("(id != $this_id) and abs(distance - $distance) < 3000"); //  مختلفين لكن بعدهم عن الحرم متقارب أقل من 3000 م
+
+        $hotelSimilarList = $hotelObj->loadMany(1, "abs(distance - $distance) asc, abs(work_branch_id - $work_branch_id) asc");
+        $return = null;
+        foreach ($hotelSimilarList as $hotelSimilarItem) $return = $hotelSimilarItem;
+
+        return AfwLoadHelper::giveWhat($return, $what);
     }
 
     public function getMainPhoto()
@@ -1082,6 +1145,21 @@ class Hotel extends BtbObject
     }
 
 
+
+
+    public function getMarketPrices($lang = "ar")
+    {
+        /**
+         * @var Hotel $similarHotel
+         */
+        $similarHotel = $this->calcSimilar_hotel("object");
+        if (!$similarHotel) return ["Sorry no similar hotel found, please try later", ""];
+
+        $pp_nb = $this->copyPricingFrom($similarHotel, true);
+
+        return ["", $pp_nb . " " . $this->tm("prices have been copied from the hotel", $lang) . " : " . $similarHotel->getDisplay($lang)];
+    }
+
     public function genereMyHotelPricings($lang = "ar")
     {
         /**
@@ -1091,5 +1169,94 @@ class Hotel extends BtbObject
         if (!$workBranchObj) return ["work Branch is not defined", ""];
 
         return $workBranchObj->genereHotelPricings($lang, $this);
+    }
+
+    /**
+     * Copies the current bus object to another company (work branch) as a new bus object.
+     * @param int $work_branch_id The ID of the work branch (company) to copy the bus to.
+     * 
+     */
+    public function copyMeToOtherCompany($work_branch_id)
+    {
+        $errors_arr = array();
+        $infos_arr = array();
+
+        if ($this->getId()) {
+            $country_id = $this->getVal("country_id");
+            $city_id = $this->getVal("city_id");
+            $name_ar = $this->getVal("name_ar");
+            $hotelObj = Hotel::loadByMainIndex($work_branch_id, $country_id, $city_id, $name_ar, true);
+
+            $hotelObj->copyDataFrom($this);
+            $hotelObj->commit();
+            $hotel_id = $hotelObj->getId();
+            $action = $hotelObj->is_new ? "تم إنشاء فندق جديد" : "تم تحديث الفندق";
+            $infos_arr[] = $action . " في المؤسسة الجديدة بالمعرف التسلسلي $hotel_id";
+
+            if ($hotel_id) {
+                $infos_arr[] = "تم نسخ الفندق بالمعرف التسلسلي $hotel_id";
+
+                list($pf_nb, $pp_nb, $cg_nb) = $hotelObj->copyPhotosAndPricingFrom($this);
+
+                $infos_arr[] = "وتم نسخ $pf_nb صورة من صور الفندق";
+                $infos_arr[] = "وتم نسخ $pp_nb من سجلات أسعار الفندق بنفس الأسعار فيجب تحديثها إذا دعت الحاجة";
+            } else {
+                $errors_arr[] = "حصل خطأ أثناء نسخ بيانات الفندق الرجاء مراجعة مشرف النظام";
+            }
+        } else {
+            $errors_arr[] = "فندق غير مكتملة البيانات لا يمكن نسخها إلى فندق حقيقية";
+        }
+
+        //$this->commit();
+        return array(implode("<br>\n", $errors_arr), implode("<br>\n", $infos_arr));
+    }
+
+    public function copyPhotosAndPricingFrom(Hotel $hotelSource)
+    {
+        $pf_nb = $this->copyPhotosFrom($hotelSource);
+        $pp_nb = $this->copyPricingFrom($hotelSource);
+        $cg_nb = 0;
+
+        return array($pf_nb, $pp_nb, $cg_nb);
+    }
+
+    public function copyPhotosFrom(Hotel $hotelSource)
+    {
+        AfwAutoLoader::addModule("workflow");
+        $file_dir_name = dirname(__FILE__);
+        $pf_nb = 0;
+        foreach ($hotelSource->get("hotelFileList") as $hotelFileItem) {
+            $pfObj = HotelFile::loadByMainIndex($this->getId(), $hotelFileItem->getVal("workflow_file_id"), $create_obj_if_not_found = true);
+            if ($pfObj->is_new or (($pfObj->getVal("description") == "[لم يتم إدخال عنوان مفسر للملف المرفق]") or (!$pfObj->getVal("description"))
+                and
+                ($hotelFileItem->getVal("description") != "[لم يتم إدخال عنوان مفسر للملف المرفق]"))) {
+                $pfObj->set("description", $hotelFileItem->getVal("description"));
+                $pfObj->set("doc_type_id", $hotelFileItem->getVal("doc_type_id"));
+                $pfObj->commit();
+                $pf_nb++;
+            }
+        }
+
+        return $pf_nb;
+    }
+
+    public function copyPricingFrom(Hotel $hotelSource, $mode_force = false)
+    {
+        $pp_nb = 0;
+        if ((!$this->sureIs("custom_prices")) or $mode_force) {
+            $file_dir_name = dirname(__FILE__);
+
+            foreach ($hotelSource->get("hotelPricingList") as $hotelPricingItem) {
+                $roombed_enum = $hotelPricingItem->getVal("roombed_enum");
+                $week_period_enum = $hotelPricingItem->getVal("week_period_enum");
+                $period_type_enum = $hotelPricingItem->getVal("period_type_enum");
+                $yperiod_id = $hotelPricingItem->getVal("yperiod_id");
+                $ppObj = HotelPricing::loadByMainIndex($this->getId(), $roombed_enum, $week_period_enum, $period_type_enum, $yperiod_id, $create_obj_if_not_found = true);
+                $ppObj->set("price", $hotelPricingItem->getVal("price"));
+                $ppObj->commit();
+                $pp_nb++;
+            }
+        }
+        return $pp_nb;
     }
 }
