@@ -1534,6 +1534,7 @@ class BtbTravelTemplateAfwStructure
 				0 => 'template_name',
 				1 => 'travel_level',
 				2 => 'work_branch_id',
+				3 => 'travel_title',
 			),
 			'DELETE-ICON' => true,
 			'BUTTONS' => true,

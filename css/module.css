@@ -4214,7 +4214,7 @@ label {
     font-size: 26px;
     padding: 10px;
     font-weight: normal;
-    background-color: #000;
+    background-color: var(--brand-first-color);
 }
 
 .booking_filter_header.banner1 {
