@@ -2152,7 +2152,8 @@ class TravelBus extends BtbObject
                                         $prices_row["ptype"] = $categoryName;
                                         $prices_row["categ_id"] = $categoryId;
                                         $prices_row["price"] = $spr->getVal("price");
-                                        $prices_row["unit_price"] = $spr->getPriceUnit($lang);
+                                        $prices_row["unit_price"] = $spr->getVal("price");
+                                        $prices_row["currency"] = $spr->getPriceUnit($lang);
                                         $prices_row["price_report"] = "من إعدادات تسعير المقاعد لبرنامج الرحلة : " . $spr->getWideDisplay($langue);
                                         $prices_row["comment"] = "";
                                         if ($seat_code) $index_price = $seat_code;

@@ -9731,6 +9731,7 @@ body.ltr .trip-route-component .trip-route-con .list-component .list .list-con .
   font-size: 16px;
   font-weight: 600;
   line-height: 15px;
+  white-space: nowrap;
 }
 
 .trip-route-component .trip-route-con .list-component .list .list-con .right-side h5 p {

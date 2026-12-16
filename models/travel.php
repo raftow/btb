@@ -175,12 +175,12 @@ class Travel extends BtbObject
 
         public function getDisplay($lang = "ar")
         {
-                return $this->getVal("travel_name") . " " . $this->decode("travel_date") . " " . $this->decode("travel_status_id");
+                return $this->getShortDisplay($lang) . " " . $this->decode("travel_status_id", '', false, $lang);
         }
 
         public function getShortDisplay($lang = "ar")
         {
-                return $this->getDisplay($lang);
+                return $this->getVal("travel_name_$lang") . " " . $this->decode("travel_date");
         }
 
 
@@ -448,7 +448,7 @@ class Travel extends BtbObject
                 }
         }
 
-        public function calcFirst_available_bus()
+        public function calcFirst_available_bus($what = 'value')
         {
                 list($travelBus,) = $this->relTravelBusList()->resetWhere("opened='Y'")->getFirst();
                 if ($travelBus) return $travelBus->bus;
@@ -795,7 +795,7 @@ class Travel extends BtbObject
                 }
         }
 
-        public function calcBuses_needed_nb()
+        public function calcBuses_needed_nb($what = 'value')
         {
                 $travelers_nb = $this->getVal("travelers_nb");
                 $travelTemplateObj = $this->het("travel_template_id");
@@ -1053,7 +1053,7 @@ class Travel extends BtbObject
                 return "wizardv1";
         }
 
-        public function calcTravelProgram()
+        public function calcTravelProgram($what = 'value')
         {
                 /**
                  * @var TravelTemplate $travelTemplateObj
@@ -1065,7 +1065,7 @@ class Travel extends BtbObject
                 } else return null;
         }
 
-        public function calcStart_day_part()
+        public function calcStart_day_part($what = 'value')
         {
                 // throw new AfwRuntimeException("planned_start_time = ".$this->printAttribute("planned_start_time"););   
                 if (($this->printAttribute("planned_start_time") > '05:00') and ($this->printAttribute("planned_start_time") <= '12:00')) return "morning";
@@ -1073,7 +1073,7 @@ class Travel extends BtbObject
                 return "night";
         }
 
-        public function calcEnd_day_part()
+        public function calcEnd_day_part($what = 'value')
         {
                 if (($this->printAttribute("planned_end_time") > '05:00') and ($this->printAttribute("planned_end_time") <= '12:00')) return "morning";
                 if (($this->printAttribute("planned_end_time") > '12:00') and ($this->printAttribute("planned_end_time") <= '19:30')) return "evening";
@@ -1472,7 +1472,7 @@ class Travel extends BtbObject
                 return $options_arr;
         }
 
-        public function calcSeats_prices_offer()
+        public function calcSeats_prices_offer($what = 'value')
         {
                 $tt_id = $this->getVal("travel_template_id");
                 $html = "";
@@ -1534,7 +1534,7 @@ class Travel extends BtbObject
                 return $html;
         }
 
-        public function calcLi_trips()
+        public function calcLi_trips($what = 'value')
         {
                 $templateObj = $this->het("travel_template_id");
                 if ($templateObj) {
@@ -1542,27 +1542,49 @@ class Travel extends BtbObject
                 } else return "@todo special travel without travel_template_id.";
         }
 
-        public function calcTrips_html()
+        public function calcTitle_html($what = 'value')
         {
-                $li_trips = $this->calcLi_trips();
-                return "<div class='hzm_minibox_container'><div><div class='masar ul_container fright'>$li_trips</div></div></div>";
+                $lang = AfwLanguageHelper::getGlobalLanguage();
+                $companyLogo = $this->showTravelCompanyLogo();
+                $travelInfo = $this->showTravelInfos();
+                $travelTitle = $this->getShortDisplay($lang);
+                $companyName = $this->het("work_branch_id")->getShortDisplay($lang);
+
+                return "<div class=\"title right-side\">
+                                <div class='travel-logo'>
+                                        $companyLogo
+                                        $travelInfo       
+                                </div>
+                                <div class='company-name'>
+                                        $companyName     
+                                </div>
+                                <div class='travel-title'>
+                                        $travelTitle      
+                                </div>
+                        </div>" . $this->calcBtn_close_html($what);
         }
 
-        public function calcGalery_html()
+        public function calcTrips_html($what = 'value')
+        {
+                $li_trips = $this->calcLi_trips();
+                return "<div class='hzm_minibox_container'><div><div class='masar ul_container fright'>$li_trips</div></div></div>" . $this->calcBtn_close_html($what);
+        }
+
+        public function calcGalery_html($what = 'value')
         {
                 $html_buses = $this->calcBuses_galery();
                 $html_sakan = $this->calcSakan_galery();
-                return "<div class='hzm_minibox_container'><div><div class='travel_galery_container fright'>$html_buses <br> $html_sakan</div></div></div>";
+                return "<div class='hzm_minibox_container'><div><div class='travel_galery_container fright'>$html_buses <br> $html_sakan</div></div></div>" . $this->calcBtn_close_html($what);
         }
 
 
-        public function calcPricing_html()
+        public function calcPricing_html($what = 'value')
         {
                 $pricing_details = $this->calcPricing_details();
                 return "<div class='hzm_minibox_container'><div><div class='hzm_offer_container fright'>$pricing_details</div></div></div>";
         }
 
-        public function calcErrors_html()
+        public function calcErrors_html($what = 'value')
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 if (!$this->isOk($force = true)) $html = implode("\n<br>", AfwDataQualityHelper::getDataErrors($this, $lang));
@@ -1571,7 +1593,7 @@ class Travel extends BtbObject
                 else return "";
         }
 
-        public function calcBuses_galery()
+        public function calcBuses_galery($what = 'value')
         {
                 $travelBusList = $this->get("travelBusList");
                 $html = "<div class='galery_title'>المركبات</div>";
@@ -1592,7 +1614,7 @@ class Travel extends BtbObject
                 return $html;
         }
 
-        public function calcSakan_galery()
+        public function calcSakan_galery($what = 'value')
         {
                 $html = "";
                 if ($this->containResidence()) {
@@ -1614,7 +1636,7 @@ class Travel extends BtbObject
                 return $html;
         }
 
-        public function calcDays_remain()
+        public function calcDays_remain($what = 'value')
         {
                 return AfwDateHelper::diff_date($this->getVal("travel_gdate"), date("Y-m-d"));
         }
@@ -1758,7 +1780,7 @@ class Travel extends BtbObject
                 return array($price, implode(" &larr; ", $price_report_arr));
         }
 
-        public function calcStandard_benifit_pct($period_type_enum = 1, $week_period_enum = 2, $yperiod_id = 0)
+        public function calcStandard_benifit_pct($what = 'value', $period_type_enum = 1, $week_period_enum = 2, $yperiod_id = 0)
         {
                 $companyObj = $this->het("work_branch_id");
                 if (!$companyObj)  return -1;
@@ -1839,6 +1861,7 @@ class Travel extends BtbObject
                                                                 $prices_row["ptype"] = "$sakan_duration ليلة - $sakan_name - " . $hotelObj->getShortDisplay($lang) . " - " . $cityObj->getShortDisplay($lang);
                                                                 list($prices_row["price"], $prices_row["price_report"]) = $this->getRoomPrice($hotelObj, $rs, $arrival_date, $arrival_time, $leave_date, $leave_time, $sakan_duration);
                                                                 $prices_row["unit_price"] = $prices_row["price"] / $rs;
+                                                                $prices_row["currency"] = "ريال";
                                                                 $prices_row["comment"] = "متوفر : $freeCount $sakan_name";
                                                                 $prices_row["price_report"] = "";
                                                                 $this->arrRoomsPrices["hotel-$hotel_id-room-$rs"] = $prices_row;
@@ -1886,7 +1909,7 @@ class Travel extends BtbObject
                 return $this->getRoomsPrices(1, 1);
         }
 
-        public function calcPricing_details($get_program_prices = false)
+        public function calcPricing_details($what = 'value', $get_program_prices = false)
         {
 
                 $seats_prices_arr = $this->getSeatsPrices();
@@ -1901,7 +1924,7 @@ class Travel extends BtbObject
                 $all_prices_arr = array_merge($all_prices_arr, $seats_prices_arr);
                 $all_prices_arr = array_merge($all_prices_arr, $rooms_prices_arr);
                 $all_prices_arr = array_merge($all_prices_arr, $beds_prices_arr);
-                // throw new AfwRuntimeException("rafik 78945555 => travel prices : ".var_export($all_prices_arr));
+                // die("rafik dbg calcPricing_details : all_prices_arr = " . AfwExportHelper::afwExport($all_prices_arr));
                 $list_of_prices_trs = "";
                 $i = 1;
 
@@ -1945,7 +1968,7 @@ class Travel extends BtbObject
                 else return $list_of_prices_trs;
         }
 
-        public function calcPhotos_prices()
+        public function calcPhotos_prices($what = 'value')
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
 
@@ -2193,7 +2216,7 @@ class Travel extends BtbObject
         }
 
 
-        public function calcTravelers_nb_total()
+        public function calcTravelers_nb_total($what = 'value')
         {
                 $travelHotelList = $this->get("travelHotelList");
                 $tot = 0;
@@ -2506,7 +2529,7 @@ class Travel extends BtbObject
         }
 
         // day of week of departure
-        public function calcTravel_dow()
+        public function calcTravel_dow($what = 'value')
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 return AfwDateHelper::dayNameForDate(AfwDateHelper::hijriToGreg($this->getVal("travel_date")), $lang);
@@ -2514,7 +2537,7 @@ class Travel extends BtbObject
 
 
         // day of week of departure
-        public function calcReturn_dow()
+        public function calcReturn_dow($what = 'value')
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
                 return AfwDateHelper::dayNameForDate(AfwDateHelper::hijriToGreg($this->getVal("return_date")), $lang);
@@ -2535,7 +2558,7 @@ class Travel extends BtbObject
                 return $full_name;
         }
 
-        public function calcTravel_company_logo()
+        public function calcTravel_company_logo($what = 'value')
         {
                 return $this->showTravelCompanyLogo($height = 70, $showBranchName = false);
         }
@@ -2574,12 +2597,12 @@ class Travel extends BtbObject
                 return "<div class='evaluation stars-$stars'>$stars_html</div>";
         }
 
-        public function calcTrip01_title()
+        public function calcTrip01_title($what = 'value')
         {
                 return "السفر من ";
         }
 
-        public function calcTrip12_title()
+        public function calcTrip12_title($what = 'value')
         {
                 // $travel_description = "العمرة ثم الزيارة إلى الحرم النبوي";
                 if (($this->getVal("city1_id") == Travel::$CITY_MAKKA) and ($this->getVal("city2_id") == Travel::$CITY_MADINA)) return "في عمرة إلى ";
@@ -2588,7 +2611,7 @@ class Travel extends BtbObject
                 return "إلى";
         }
 
-        public function calcTrip23_title()
+        public function calcTrip23_title($what = 'value')
         {
                 // $travel_description = "العمرة ثم الزيارة إلى الحرم النبوي";
                 if (($this->getVal("city1_id") == Travel::$CITY_MAKKA) and ($this->getVal("city2_id") == Travel::$CITY_MADINA)) return "ثم زيارة إلى ";
@@ -2609,20 +2632,20 @@ class Travel extends BtbObject
                 return implode(" - ", $data);
         }
 
-        public function calcCity2_disabled_s()
+        public function calcCity2_disabled_s($what = 'value')
         {
                 if (!$this->getVal("city2_id")) return "<!-- ";
                 return "";
         }
 
-        public function calcCity2_disabled_e()
+        public function calcCity2_disabled_e($what = 'value')
         {
                 if (!$this->getVal("city2_id")) return " --> ";
                 return "";
         }
 
 
-        public function calcRegenerate()
+        public function calcRegenerate($what = 'value')
         {
                 $temObj = $this->het("travel_template_id");
 
@@ -2687,7 +2710,8 @@ class Travel extends BtbObject
 
         public function isEasyAttribute($attribute)
         {
-                if ($attribute == "travel_name")    return true;
+                if ($attribute == "travel_name_ar")    return true;
+                if ($attribute == "travel_name_en")    return true;
                 if ($attribute == "travel_date")    return true;
                 if ($attribute == "travel_gdate")    return true;
                 if ($attribute == "planned_start_time")    return true;

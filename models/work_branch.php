@@ -30,7 +30,7 @@ class WorkBranch extends BtbObject
     public static function loadById($id)
     {
         $obj = new WorkBranch();
-        $obj->select_visibilite_horizontale();
+        if ($id != 1) $obj->select_visibilite_horizontale();
         if ($obj->load($id)) {
             return $obj;
         } else return null;

@@ -268,7 +268,7 @@ class BookerController extends AfwController
                 return $custom_scripts;
         }
 
-        public function preview($request)
+        public function preview(array $request)
         {
                 $data = $request;
                 // echo("request = ".var_export($request,true)."<br><br>");
@@ -282,7 +282,7 @@ class BookerController extends AfwController
 
                 $travelObj = Travel::loadById($tid);
                 // call the view (old tpl system = hzm)
-                $this->renderHzm("minibox", $travelObj, $data);
+                $this->renderHzm("minibox", $travelObj, $data, "", null, true);
         }
 
         /******************************** preview action end ********************************************** */
@@ -543,8 +543,8 @@ class BookerController extends AfwController
 
 
                 $departCity = $cityList[$departure_city_id];
-                if (!$departCity) $departure_city_name = "مدينة $departure_city_id غير معروفة";
-                else $departure_city_name = $departCity->getDisplay($lang);
+                if (!$departCity) $expected_departure_city_name = "مدينة $departure_city_id غير معروفة";
+                else $expected_departure_city_name = $departCity->getDisplay($lang);
 
                 $arrivalCity1 = $cityList[$arrival_city1_id];
                 if (!$arrivalCity1) $arrival_city1_name = "مدينة $arrival_city1_id غير معروفة";
@@ -598,7 +598,7 @@ class BookerController extends AfwController
 
 
                 $data["departure_city_id"] = $departure_city_id;
-                $data["departure_city_name"] = $departure_city_name;
+                $data["expected_departure_city_name"] = $expected_departure_city_name;
                 $data["travel_description"] = $travel_description;
                 $data["departure_date"] = $departure_date;
                 $data["departure_gdate"] = $departure_gdate;

@@ -152,7 +152,7 @@ if ($bookingObj) {
                         </div>
                         <div class="row booking_data booking_btns">
                             <div class='btb_data_prop'>
-                                <a href='i.php?cn=booker&mt=preview&tid=<?php echo $travelObj->id ?>&beds=<?php echo $bookingObj->nb_beds ?>&travelers=<?php echo $bookingObj->getVal("travelers_nb") ?>&bkid=<?php echo $bookingObj->id ?>'>
+                                <a target='__travel_details' href='i.php?cn=booker&mt=preview&tid=<?php echo $travelObj->id ?>&beds=<?php echo $bookingObj->nb_beds ?>&travelers=<?php echo $bookingObj->getVal("travelers_nb") ?>&bkid=<?php echo $bookingObj->id ?>'>
                                     <div class='btb_blue btb_print'>معاينة تفاصيل الرحلة</div>
                                 </a>
                             </div>

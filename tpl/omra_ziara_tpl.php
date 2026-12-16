@@ -40,7 +40,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                         <h5>
                                                                 <i class="material-icons">pin_drop</i>سفر من
                                                         </h5>
-                                                        <p><?php echo $departure_city_name ?>
+                                                        <p><?php echo $expected_departure_city_name ?>
                                                         </p>
                                                 </div>
                                                 <div class="col">
@@ -320,7 +320,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                 </ul>
                                                                 <ul class="list-filter-sec">
                                                                         <li>
-                                                                                <h4>مغادرة <?php echo $departure_city_name ?></h4>
+                                                                                <h4>المغادرة</h4>
                                                                         </li>
                                                                         <li>
                                                                                 <input type="checkbox" class="filled-in going-morning" id="going_morning" checked>
@@ -341,7 +341,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                 </ul>
                                                                 <ul class="list-filter-sec">
                                                                         <li>
-                                                                                <h4>العودة إلى <?php echo $departure_city_name ?></h4>
+                                                                                <h4>العودة</h4>
                                                                         </li>
                                                                         <li>
                                                                                 <input type="checkbox" class="filled-in return-morning" id="returning_morning" checked>
@@ -379,7 +379,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                         <div class="list-component">
                                                 <div class="list-component-con">
                                                         <div class="list-head">
-                                                                <h4><span><?= $trip01_title ?></span> <?php echo $departure_city_name ?> </h4>
+                                                                <h4><span>البحث عن <?= $trip01_title ?></span> <?php echo $expected_departure_city_name ?> </h4>
                                                                 <div class='bus_arrow'>
                                                                         <i class="fas fa-bus"></i>
                                                                         <i class="fas fa-long-arrow-alt-left"></i>
@@ -417,6 +417,14 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                         <?php
                                                         if (count($travelFoundList) > 0) {
                                                                 foreach ($travelFoundList as $travelFoundItem) {
+                                                                        $departCityObj = $travelFoundItem->het("depart_city_id");
+                                                                        // if (!$departCityObj) die("dbg rafik travel " . $travelFoundItem->id . " without depart_city_id");
+                                                                        $departure_city_name = $departCityObj->getDisplay($lang);
+                                                                        $departure_city_categ = ($departCityObj->id == $departure_city_id) ? "same" : "different";
+                                                                        if ($departure_city_categ == "different") {
+                                                                                $ai_help_city_different = "ننبه إلى أن هذه الرحلة تنطلق من  مدينة $departure_city_name وليس من مدينة $expected_departure_city_name ولكن لقرب المسافة بينهما يمكنك التنسيق مع المشرف لأجل نقطة لقاء الأقرب والأنسب إليك";
+                                                                                $ai_help_html = "<div class='ai-help ai-warning'>$ai_help_city_different</div>";
+                                                                        } else  $ai_help_html = "";
                                                                         /**
                                                                          * @var Travel $travelFoundItem 
                                                                          */
@@ -435,7 +443,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                                         <div class="left-side">
                                                                                                 <div class="btn-container">
                                                                                                         <button class="btn show_me" style="position: relative;">
-                                                                                                                <a class="show_me" href='i.php?cn=booker&mt=preview&ds=<?php echo $date_system ?>&tid=<?php echo $travelFoundItem->id ?>&beds=<?php echo $nb_beds ?>&travelers=<?php echo $nb_travelers ?>'>
+                                                                                                                <a target='__travel_details' class="show_me" href='i.php?cn=booker&mt=preview&ds=<?php echo $date_system ?>&tid=<?php echo $travelFoundItem->id ?>&beds=<?php echo $nb_beds ?>&travelers=<?php echo $nb_travelers ?>'>
                                                                                                                         <h6>الإطلاع على التفاصيل</h6>
                                                                                                                 </a>
                                                                                                         </button>
@@ -446,7 +454,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                                         <div class="right-side">
                                                                                                 <h4>
                                                                                                         <p>
-                                                                                                                الإنطلاق س
+                                                                                                                الإنطلاق من <span class='dep <?php echo $departure_city_categ ?>'><?php echo $departure_city_name ?></span>
                                                                                                         </p>
                                                                                                         <span class='btb_time'>
                                                                                                                 <?php echo  $travelFoundItem->printAttribute("planned_start_time"); ?>
@@ -462,7 +470,9 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                                                         </span>
                                                                                                 </div>
                                                                                                 <h5>
-                                                                                                        <p> العودة إلى <?php echo $departure_city_name ?></p>
+                                                                                                        <p>
+                                                                                                                العودة إلى <span class='dep <?php echo $departure_city_categ ?>'><?php echo $departure_city_name ?></span>
+                                                                                                        </p>
                                                                                                         <span class='btb_time'><?php echo  $travelFoundItem->printAttribute("planned_end_time"); ?></span>
                                                                                                         <span><?php echo  $travelFoundItem->tvf("end_day_part", $lang) ?></span>
                                                                                                         <span class='tperiod'><?php echo  $period_nb_days ?> يوم</span>
@@ -482,6 +492,7 @@ $calendar_tr = AfwEditMotor::calendar_translations($lang, '', '');
                                                                                                 </h4>
                                                                                         </div>
                                                                                 </div>
+                                                                                <?php echo $ai_help_html ?>
                                                                         </div>
                                                                 <?php
                                                                 }

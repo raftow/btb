@@ -420,8 +420,8 @@ class BookingController extends AfwStepsController
                         else $data["customer_origin"] = "حجز بدون عميل ؟؟";
                         $data["traveler_group_type_id"] = $bookingObj->getVal("traveler_group_type_id");
 
-                        $data["travelers"] = $bookingObj->getVal("travelers_nb");
-                        $data["seats_fx_nb"] = $bookingObj->getVal("seats_fx_nb");
+                        if (!$data["travelers"]) $data["travelers"] = $bookingObj->getVal("travelers_nb");
+                        if (!$data["seats_fx_nb"]) $data["seats_fx_nb"] = $bookingObj->getVal("seats_fx_nb");
                         if ($data["seats_fx_nb"] < 0) $data["seats_fx_nb"] = 0;
                         if ($data["seats_fx_nb"] > $data["travelers"]) $data["seats_fx_nb"] = $data["travelers"];
                         $data["seats_m_nb"] = $data["travelers"] - $data["seats_fx_nb"];

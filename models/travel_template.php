@@ -2050,10 +2050,17 @@ class TravelTemplate extends BtbObject
 
         $ttObj = new TravelTemplate();
 
+        $departureCityObj = City::loadById($departure_city_id);
+
+        $k150_city_mfk = trim($departureCityObj->getVal("k150_city_mfk"), ",");
+        if (!$k150_city_mfk) $k150_city_mfk = "0";
+
+        $k150_city_list = "$departure_city_id," . $k150_city_mfk;
+
         TravelTemplate::updateTravelPeriodIfNeeded();
 
 
-        $ttObj->select("depart_city_id", $departure_city_id);
+        $ttObj->where("depart_city_id in ($k150_city_list)");
         $ttObj->select("city1_id", $arrival_city1_id);
         if (!$arrival_city2_id) $arrival_city2_id = 0;
         $ttObj->select("city2_id", $arrival_city2_id);

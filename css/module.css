@@ -1237,13 +1237,16 @@ div.form_content_travelbus td.hzm_col.hzm_col_afw.hzm_col_afw_price.hzm_col_afw_
     z-index: 0;
 }
 
+
 .btb_photo {
     width: 50%;
     float: right;
-    /* height: 250px; */
-    /* padding: 10px; */
     margin: 0px;
-    border: 2px #fffefefc solid;
+    border: 6px #fffefefc solid;
+    height: 0;
+    padding-bottom: 40%;
+    overflow: hidden;
+    background-color: #84bbff;
 }
 
 .btb_photo.cf.fleft {
@@ -1523,7 +1526,7 @@ span.hzm_ro_available_seat {
     }
 
     .photo44_galery {
-        max-height: 392px;
+        max-height: 892px;
         min-height: 392px;
     }
 
@@ -1539,7 +1542,7 @@ span.hzm_ro_available_seat {
 
     .photo44_galery {
         zoom: 140%;
-        max-height: 392px;
+        max-height: 892px;
         min-height: 392px;
     }
 
@@ -1556,7 +1559,7 @@ span.hzm_ro_available_seat {
 
     .photo44_galery {
         zoom: 130%;
-        max-height: 392px;
+        max-height: 892px;
         min-height: 392px;
     }
 
@@ -1700,6 +1703,19 @@ span.hzm_ro_available_seat {
 
     .photo44_galery {
         zoom: 86%;
+    }
+}
+
+@media screen and (max-width: 390px) {
+    .btb_photo {
+        width: 100% !important;
+        padding-bottom: 80% !important;
+    }
+
+    .photo44_galery {
+        zoom: 130%;
+        max-height: 1300px;
+        min-height: fit-content !important;
     }
 }
 
@@ -6041,7 +6057,8 @@ div.booking_data>label {
 
 
 img.new_gallery {
-    width: 98%;
+    margin: 2%;
+    width: 96%;
 }
 
 .hzm_new_galery_container {
@@ -6620,7 +6637,7 @@ tr.altitem.hzm_row_to_regenerate {
 }
 
 .photo44_galery.cf {
-    width: 100% !important;
+    width: 99% !important;
     overflow: hidden;
 }
 
@@ -7033,9 +7050,9 @@ p.front_title {
 
 .travel_galery_container {
     /* height: auto; */
-    max-height: 1420px !important;
+    max-height: max-content !important;
     height: max-content !important;
-    min-height: 980px;
+    min-height: max-content !important
 }
 
 div.error_seats_container>a.close {
@@ -7519,4 +7536,52 @@ a#switch_customer {
     width: 40%;
     margin-right: 10%;
     margin-top: 30px;
+}
+
+span.dep.different {
+    background-color: red !important;
+    padding: 4px !important;
+    color: white !important;
+    font-weight: normal !important;
+    font-size: 14px !important;
+}
+
+.ai-help.ai-warning {
+    background-color: orange;
+    color: white;
+    padding: 8px;
+    /* z-index: 9999; */
+    margin-top: 10px;
+}
+
+.title>.travel-logo {
+    width: 100px;
+    margin-right: calc(50% - 50px);
+    margin-left: calc(50% - 50px);
+    float: right;
+    text-align: center;
+}
+
+.title.right-side {
+    float: right;
+    width: 100%;
+    display: block;
+}
+
+.company-name {
+    width: 250px !important;
+    margin-right: calc(50% - 125px);
+    margin-left: calc(50% - 125px);
+    float: right;
+    text-align: center;
+    font-weight: bold;
+    color: #000;
+}
+
+.travel-title {
+    width: 320px !important;
+    margin-right: calc(50% - 160px);
+    margin-left: calc(50% - 160px);
+    float: right;
+    text-align: center;
 }
