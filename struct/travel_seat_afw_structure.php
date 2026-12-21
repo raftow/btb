@@ -152,7 +152,7 @@ class BtbTravelSeatAfwStructure
 			'TYPE' => 'FK',
 			'ANSWER' => 'traveler_type',
 			'ANSMODULE' => 'btb',
-			'DEFAUT' => 3,
+			'DEFAUT' => 0,
 			'READONLY' => false,
 			'EDIT-SHORT-LIST' => true,
 			'SEARCH-BY-ONE' => false,

@@ -386,6 +386,17 @@ class WorkBranch extends BtbObject
             $otherLinksArray[] = $link;
         }
 
+        if (($mode == "mode_travelerDistributionList")) {
+            unset($link);
+            $link = array();
+            $title = "إضافة طريقة توزيع جديدة";
+            $title_detailed = $title . "لـ : " . $displ;
+            $link["URL"] = "main.php?Main_Page=afw_mode_edit.php&cl=TravelerDistribution&currmod=btb&sel_work_branch_id=$my_id";
+            $link["TITLE"] = $title;
+            $link["UGROUPS"] = array();
+            $otherLinksArray[] = $link;
+        }
+
         if ($mode == "mode_hotelList") {
             unset($link);
             $link = array();

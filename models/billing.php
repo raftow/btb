@@ -144,7 +144,18 @@ class Billing extends BtbObject
         list($brow,) = $this->relRowList()->resetWhere("unit_code='total'")->getFirst();
         //if($this->id==57) throw new AfwRuntimeException("brow(total) = ".var_export($brow,true));
         if ($brow) $return =  $brow->getFloatVal("row_amount");
-        else return 0.0;
+        else $return = 0.0;
+        // if($this->id==57) throw new AfwRuntimeException("brow(total) = ".var_export($brow,true)." $return =  brow->getFloatVal(row_amount)");
+
+        return $return;
+    }
+
+    public function billingBisatFees()
+    {
+        list($brow,) = $this->relRowList()->resetWhere("unit_code='booking-fees'")->getFirst();
+        //if($this->id==57) throw new AfwRuntimeException("brow(total) = ".var_export($brow,true));
+        if ($brow) $return =  $brow->getFloatVal("row_amount");
+        else $return = 0.0;
         // if($this->id==57) throw new AfwRuntimeException("brow(total) = ".var_export($brow,true)." $return =  brow->getFloatVal(row_amount)");
 
         return $return;

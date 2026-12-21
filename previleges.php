@@ -2,6 +2,8 @@
 	$tbf_info = array();
 	$tab_info = array();
 	$role_info = array();
+	include('previleges/table/previleges_btb_table_billing.php');
+	include('previleges/table/previleges_btb_table_billing_row.php');
 	include('previleges/table/previleges_btb_table_booking.php');
 	include('previleges/table/previleges_btb_table_branch_seat_price.php');
 	include('previleges/table/previleges_btb_table_bus.php');
@@ -21,11 +23,16 @@
 	include('previleges/table/previleges_btb_table_hotel_pricing.php');
 	include('previleges/table/previleges_btb_table_hroom.php');
 	include('previleges/table/previleges_btb_table_owner_type.php');
+	include('previleges/table/previleges_btb_table_payment_mode.php');
 	include('previleges/table/previleges_btb_table_road.php');
 	include('previleges/table/previleges_btb_table_road_station.php');
 	include('previleges/table/previleges_btb_table_room_day.php');
 	include('previleges/table/previleges_btb_table_travel.php');
 	include('previleges/table/previleges_btb_table_traveler.php');
+	include('previleges/table/previleges_btb_table_traveler_distribution.php');
+	include('previleges/table/previleges_btb_table_traveler_group.php');
+	include('previleges/table/previleges_btb_table_traveler_group_type.php');
+	include('previleges/table/previleges_btb_table_traveler_type.php');
 	include('previleges/table/previleges_btb_table_travel_bus.php');
 	include('previleges/table/previleges_btb_table_travel_hotel.php');
 	include('previleges/table/previleges_btb_table_travel_program.php');
@@ -45,6 +52,7 @@
 	include('previleges/role/previleges_btb_role335.php');
 	include('previleges/role/previleges_btb_role379.php');
 	include('previleges/role/previleges_btb_role332.php');
+	include('previleges/role/previleges_btb_role381.php');
 	include('previleges/role/previleges_btb_role336.php');
 	include('previleges/role/previleges_btb_role333.php');
 

@@ -567,6 +567,8 @@ class TravelBus extends BtbObject
                 $travel_id = $travelObj->id;
                 $travel_template_id = $travelObj->getVal("travel_template_id");
                 $travel_bus_id = $this->id;
+                $travelTemplateObj = $travelObj->het("travel_template_id");
+
 
                 list($new_seats, $updated_prices, $existing_seats, $stats_html) =
                         TravelService::genereTravelSeatsAndPricesBlocInsert(

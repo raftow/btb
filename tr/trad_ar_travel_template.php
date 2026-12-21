@@ -23,6 +23,7 @@ class TravelTemplateArTranslator
                 $trad["travel_template"]["traveltemplate.new"] = "جديد(ة)";
                 $trad["travel_template"]["travel_template"] = "برامج الرحلات";
                 $trad["travel_template"]["work_branch_id"] = "شركة الأسفار";
+                $trad["travel_template"]["traveler_distribution_id"] = "طريقة توزيع المقاعد";
                 $trad["travel_template"]["travel_template_name"] = "مسمى برنامج الرحلة";
                 $trad["travel_template"]["tfrequency_enum"] = "تكرار الرحلة";
                 $trad["travel_template"]["travel_template_code"] = "رمز الرحلة";

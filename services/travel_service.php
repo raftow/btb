@@ -322,7 +322,8 @@ class TravelService
         $travel_bus_id = 0,
         $update_price_also_for_confirmed_seats = false,
         $update_price_also_for_manuel_prices = false,
-        $reset_old_tt_seats = false
+        $reset_old_tt_seats = false,
+
     ) {
         $server_db_prefix = AfwSession::currentDBPrefix();
         $objme = AfwSession::getUserConnected();
@@ -404,8 +405,13 @@ class TravelService
         }
 
         $updated_prices = 0;
-        $seatPricingArr = [];
+        // $seatPricingArr = [];
         foreach ($travelTemplateList as $travelTemplateObj) {
+            /**
+             * @var TravelTemplate $travelTemplateObj
+             */
+            $travelTemplateObj->updateSeatTravelType($travel_bus_id);
+
             $seatPricingList = $travelTemplateObj->get("seatPricingList");
 
             foreach ($seatPricingList as $seatPricingItem) {

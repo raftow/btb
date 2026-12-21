@@ -1400,6 +1400,35 @@ class BtbTravelTemplateAfwStructure
 			'ERROR-CHECK' => true,
 		),
 
+		'traveler_distribution_id' => array(
+			'STEP' => 3,
+			'SHOW' => true,
+			'RETRIEVE' => true,
+			'EDIT' => true,
+			'QEDIT' => false,
+			'CSS' => 'width_pct_100',
+			'SIZE' => 32,
+			'MAXLENGTH' => 32,
+			'REQUIRED' => true,
+			'UTF8' => false,
+			'TYPE' => 'FK',
+			'ANSWER' => 'traveler_distribution',
+			'ANSMODULE' => 'btb',
+			'WHERE' => "work_branch_id in (§work_branch_id§, §tparent_id§, 1) 
+			                and §traveler_type_mfk§ like concat('%,',back_traveler_type_id,',%')
+							and §traveler_type_mfk§ like concat('%,',middle_traveler_type_id,',%')
+							and §traveler_type_mfk§ like concat('%,',front_traveler_type_id,',%')
+							",
+			'READONLY' => false,
+			'EDIT-SHORT-LIST' => true,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+			'MANDATORY' => true,
+			'ERROR-CHECK' => true,
+		),
+
 		'need_final_selection' => array(
 			'STEP' => 7,
 			'SHOW' => true,
@@ -1445,6 +1474,9 @@ class BtbTravelTemplateAfwStructure
 			'ERROR-CHECK' => true,
 			'CSS' => 'width_pct_100',
 		),
+
+
+
 
 		'seatPricingList' => array(
 			'STEP' => 8,

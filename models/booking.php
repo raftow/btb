@@ -131,6 +131,28 @@ class Booking extends BtbObject
         }
 
 
+        public function getLongDisplay($lang = "ar")
+        {
+                if (!$this->getId()) return "حجز جديد";
+                $data = array();
+                $link = array();
+
+                $trvObj = $this->het("travel_id");
+                $data[0] = "";
+                if ($trvObj) {
+                        $data[0] = $trvObj->getShortDisplay($lang);
+                }
+
+                if ($this->getVal("full_name"))  $data[1] = $this->getVal("full_name");
+                else $data[1] = "mobile:" . $this->getVal("mobile");
+
+
+                $data[2] = $this->getVal("seats_nb") . " مقعد " . $this->getVal("beds_nb") . " سرير";
+
+
+                return implode("-", $data);
+        }
+
 
 
         public function getDisplay($lang = "ar")
@@ -182,7 +204,7 @@ class Booking extends BtbObject
 
 
 
-                if (!$this->estPaid() and !$this->estConfirmed()) {
+                if (!$this->atLeastPartially("paid") and !$this->estConfirmed()) {
                         $color = "green";
                         $title_ar = "تحديث المركبات المتوفر فيها مقاعد";
                         $pbms["xc123B"] = array("METHOD" => "updateBuses", "COLOR" => $color, "LABEL_AR" => $title_ar, "ADMIN-ONLY" => true, "BF-ID" => "", 'ICON' => 'bus', 'STEP' => 4);
@@ -192,7 +214,7 @@ class Booking extends BtbObject
                 $title_ar = "حفظ وحساب الفاتورة";
                 $pbms["bl58ii"] = array("METHOD" => "genereBilling", "COLOR" => $color, "LABEL_AR" => $title_ar, "ADMIN-ONLY" => true, "BF-ID" => "", 'ICON' => "credit-card", 'STEP' => 8);
 
-                if ($this->estPaid() and (!$this->estConfirmed())) {
+                if (!$this->estConfirmed()) {
                         $color = "blue";
                         $title_ar = "تأكيد الحجز حيث تم السداد والاستلام";
                         $pbms["abc7ji"] = array("METHOD" => "confirmBooking", "COLOR" => $color, "LABEL_AR" => $title_ar, "ADMIN-ONLY" => true, "BF-ID" => "", 'ICON' => 'handshake');
@@ -1124,7 +1146,37 @@ class Booking extends BtbObject
         {
                 $log_arr = array();
                 $travel = $this->het("travel_id");
-                if (!$travel) return array("الرحلة غير معرفة", "");
+                if (!$travel) return array("لا يمكن تأكيد الحجز الرحلة غير معرفة", "");
+                $wbObj = $this->het("work_branch_id");
+                if (!$wbObj) return array("لا يمكن تأكيد الحجز الشركة غير معرفة", "");
+                $travel_company_orgunit_id = $wbObj->getVal("orgunit_id");
+                if (!$travel_company_orgunit_id) return array("لا يمكن تأكيد الحجز وحدة الموارد البشرية غير معرفة", "");
+                $customer_id = $this->getVal("crm_customer_id");
+                if (!$customer_id) return array("لا يمكن تأكيد الحجز العميل غير معرف", "");
+
+                // prepare update of wallets in store module
+                AfwAutoLoader::addModule("store");
+                // BISAT wallet
+                $bisatWalletObj = Wallet::loadByMainIndex(Wallet::$COMPANY_WALLET, WorkBranch::$BISAT_ORGUNIT_ID, 0, 'main', true);
+                // customer wallet
+                $customerWalletObj = Wallet::loadByMainIndex(Wallet::$CUSTOMER_WALLET, 0, $customer_id, 'main', true);
+                // TRAVEL-COMPANY wallet
+                $travelCompanyWalletObj = Wallet::loadByMainIndex(Wallet::$COMPANY_WALLET, $travel_company_orgunit_id, 0, 'main', true);
+
+                if (!$bisatWalletObj or !$bisatWalletObj->id) return array("لا يمكن تأكيد الحجز محفظة بساط مجهولة", "");
+                if (!$customerWalletObj or !$customerWalletObj->id) return array("لا يمكن تأكيد الحجز محفظة العميل مجهولة", "");
+                if (!$travelCompanyWalletObj or !$travelCompanyWalletObj->id) return array("لا يمكن تأكيد الحجز محفظة الشركة مجهولة", "");
+
+
+                $payment_data = $this->getVal("payment_data");
+                $payment_mode_id = $this->getVal("payment_mode_id");
+                $paid_amount = $this->getVal("paid_amount");
+
+                if (!$paid_amount) return array("لا يمكن تأكيد الحجز المبلغ المدفوع غير مدخل", "");
+                if (!$payment_mode_id) return array("لا يمكن تأكيد الحجز وسيلة الدفع غير محددة", "");
+                if (!$payment_data) return array("لا يمكن تأكيد الحجز الرقم المرجعي للسداد غير مدخل", "");
+
+
                 $travel_id = $travel->getId();
 
                 $travelTemp = $travel->het("travel_template_id");
@@ -1180,10 +1232,11 @@ class Booking extends BtbObject
                                         return array("لم يتم اختيار الفندق في " . $cityObj->getDisplay($lang) . " يتعذر حجز الغرف", "");
                                 }
                                 $hotelId = $hotelObj->getId();
+                                $hotelName = $hotelObj->getDisplay($lang);
 
                                 $thObj = TravelHotel::loadByMainIndex($hotelId, $travel_id, $create_obj_if_not_found = false);
                                 if (!$thObj) {
-                                        return array("لم يعد الفندق $hotelObj يقبل حجوزات لهذه الرحلة أو تم إلغاؤه رجاء إعادة تغيير الحجز على فندق آخر بالرجوع إلى الخطوة 'بيانات الحجز'", "");
+                                        return array("لم يعد الفندق $hotelName يقبل حجوزات لهذه الرحلة أو تم إلغاؤه رجاء إعادة تغيير الحجز على فندق آخر بالرجوع إلى الخطوة 'بيانات الحجز'", "");
                                 }
 
                                 // beds in hotel
@@ -1248,14 +1301,81 @@ class Booking extends BtbObject
                 $this->set("status_date", date("Y-m-d H:i:s"));
                 $this->commit();
 
-                $confirmation_message .= "$cc . تم تأكيد عملية إستلام المبلغ وتحويل التذكرة إلى مؤكدة<br>\n ";
+                $confirmation_message .= "$cc . تأكيد عملية إستلام المبلغ وتحويل التذكرة إلى مؤكدة<br>\n ";
                 $cc++;
 
 
+                // create BISAT, TRAVEL-COMPANY & CUSTOMER wallets if not exists 
 
+
+
+                // ****************** between BISAT and customer ************************
+                $total_amount = $this->myTotalAmount();
+                // total amount 
+                AccountRow::loadByMainIndex(
+                        $bisatWalletObj->id,
+                        $customerWalletObj->id,
+                        date("Y-m-d H:i:s"),
+                        'booking',
+                        $this->getBookingReference(),
+                        true,
+                        $this->getLongDisplay($lang),
+                        'booking-total-amount',
+                        $total_amount,
+                        0.0
+                );
+                // partial payment
+                $payment_mode_display = $this->decode("payment_mode_id", '', false, $lang);
+                AccountRow::loadByMainIndex(
+                        $bisatWalletObj->id,
+                        $customerWalletObj->id,
+                        date("Y-m-d H:i:s"),
+                        'booking',
+                        $this->getBookingReference(),
+                        true,
+                        'سداد جزئي عبر ' . $payment_mode_display,
+                        $payment_data,
+                        0.0,
+                        $paid_amount
+                );
+
+                // ****************** between BISAT and company ************************
+                $bisat_fees_amount = $this->bisatFees();
+                // bisat fees
+                AccountRow::loadByMainIndex(
+                        $bisatWalletObj->id,
+                        $travelCompanyWalletObj->id,
+                        date("Y-m-d H:i:s"),
+                        'booking',
+                        $this->getBookingReference(),
+                        true,
+                        $this->getLongDisplay($lang),
+                        'bisat-fees',
+                        $bisat_fees_amount,
+                        0.0
+                );
+                // customer partial payment
+                $payment_mode_display = $this->decode("payment_mode_id", '', false, $lang);
+                AccountRow::loadByMainIndex(
+                        $bisatWalletObj->id,
+                        $travelCompanyWalletObj->id,
+                        date("Y-m-d H:i:s"),
+                        'booking',
+                        $this->getBookingReference(),
+                        true,
+                        'سداد جزئي عبر ' . $payment_mode_display,
+                        $payment_data,
+                        0.0,
+                        $paid_amount
+                );
 
 
                 return array("", $confirmation_message . implode("<br>\n", $log_arr));
+        }
+
+        public function calcPaid_part($what = 'value')
+        {
+                return 0.0;
         }
 
         public function cancelOldBookedRoomsAndBeds($lang = "ar", $travelTemp = null)
@@ -1881,6 +2001,16 @@ class Booking extends BtbObject
                 return $bill->billingTotalAmount();
         }
 
+        public function bisatFees()
+        {
+                $bill = $this->myBilling($create_billing_if_not_found = false);
+                if (!$bill) return "0.00";
+
+                return $bill->billingBisatFees();
+        }
+
+
+
 
         public function getTripOptionCountBySize($trip, $rsize)
         {
@@ -1939,15 +2069,14 @@ class Booking extends BtbObject
                 return array($nb_max_bed_or_seat, round(10 * $fidelity_level * $discount_max * $nb_min_bed_or_seat / $nb_max_bed_or_seat) / 10); // * $fidelity_level
         }
 
-        public function calcStatus($langue = "", $translate = true)
+        public function calcStatus($what = "value", $translate = true)
         {
                 $lang = AfwLanguageHelper::getGlobalLanguage();
-                if (!$langue) $langue = $lang;
 
-                if (!$this->estPaid()) {
+                if (!$this->atLeastPartially("paid")) {
                         // عملية الدفع لم تبدأ بعد
                         $nbSeats = $this->calcMy_seats_booked();
-                        $descSeats = $this->getSeatsDescription($langue);
+                        $descSeats = $this->getSeatsDescription($lang);
                         if ((!$nbSeats) or (!$descSeats)) $status = "new";
                         else $status = "not_paid";
                 } else {
@@ -1956,8 +2085,12 @@ class Booking extends BtbObject
                         // أن العميل دفع عبر الدفع الالكتروني ولكن لم يتم تأكيد الدفع بعد
                         // وبعد تأكيد الدفع من قبل موظف المالية يصبح مؤكد
 
-                        if (!$this->estConfirmed()) $status = "paid"; // تم الدفع ولكن لم يتم تأكيد الدفع بعد
-                        else $status = "confirmed"; // الدفع مؤكد
+                        if (!$this->estConfirmed()) $status = "payment_ongoing"; // تم الدفع ولكن لم يتم تأكيد الدفع بعد
+                        else {
+                                if ($this->sureIs("paid")) $status = "paid"; // الدفع مكتمل والحجز مؤكد
+                                else $status = "confirmed"; // الدفع جزئي والحجز مؤكد
+
+                        }
                 }
 
                 if (!$translate) return $status;
@@ -2100,6 +2233,7 @@ class Booking extends BtbObject
 
                 // require_once("$file_dir_name/../btb/travel_hotel.php");
                 $thObj = TravelHotel::loadByMainIndex($hotelId, $travelId, $create_obj_if_not_found = false);
+                if (!$thObj) return "هذا الفندق $hotel لم يعد متوفرا في هذه الرحلة $travel";
                 $html = "";
                 $thObj->desiredRoomsFilter = true;
                 $thObj->exactRoomSize = true;
@@ -2197,7 +2331,7 @@ class Booking extends BtbObject
 
         public function readyForPayment()
         {
-                return ((!$this->estPaid()) and ($this->getSeatsDescription()) and ($this->sakanOk()));
+                return ((!$this->atLeastPartially("paid")) and ($this->getSeatsDescription()) and ($this->sakanOk()));
         }
 
         public function getHotelListByTrip(int $trip)
@@ -2304,7 +2438,7 @@ class Booking extends BtbObject
 
         public function getCurrentFrontStep()
         {
-                $status = $this->calcStatus($langue = "", $translate = false);
+                $status = $this->calcStatus("value", $translate = false);
                 if ($status == "paid") return "ticket";
                 elseif ($status == "new") return "conditions";
                 if ($status == "not_paid") return "paymode";

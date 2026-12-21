@@ -13242,10 +13242,12 @@ div.travel_minibox.step2 {
 
 .option_sakan>p {
   color: #121212;
-  font-size: 23px;
-  /* background: #f6fb5e4d; */
-  /* width: auto; */
+  font-size: 16px;
+  /* font-weight: bold; */
+  padding: 8px;
+  background-color: #84bbff8f;
 }
+
 
 .option_sakan>div.btb_price {
   color: #ff3400;
@@ -13254,6 +13256,7 @@ div.travel_minibox.step2 {
   width: 30%;
   margin-right: 35%;
   float: left;
+  margin-top: 8px;
 }
 
 .option_sakan>div.btb_period {
@@ -13278,7 +13281,7 @@ div.travel_minibox.step2 {
 
 .option_sakan.trip1option_selected>p {
   color: white;
-  font-size: 23px;
+  font-size: 18px;
 }
 
 .option_sakan.trip1option_selected {

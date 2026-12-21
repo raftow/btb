@@ -2,6 +2,37 @@
 <?php
 class BtbTravelerDistributionAfwStructure
 {
+	// token separator = §
+	public static function initInstance(&$obj)
+	{
+		if ($obj instanceof TravelerDistribution) {
+			$obj->QEDIT_MODE_NEW_OBJECTS_DEFAULT_NUMBER = 15;
+			$obj->DISPLAY_FIELD_BY_LANG = ['ar' => "traveler_distribution_name", 'en' => "traveler_distribution_name"];
+
+			// $obj->ENABLE_DISPLAY_MODE_IN_QEDIT=true;
+			$obj->ORDER_BY_FIELDS = "work_branch_id, traveler_distribution_name";
+
+			$obj->UNIQUE_KEY = array('work_branch_id', 'traveler_distribution_name');
+			$obj->editByStep = true;
+			$obj->editNbSteps = 1;
+			$obj->showQeditErrors = true;
+			$obj->showRetrieveErrors = true;
+			$obj->general_check_errors = true;
+			$obj->after_save_edit = array("class" => 'WorkBranch', "attribute" => 'work_branch_id', "currmod" => 'btb', "currstep" => 7);
+			// $obj->after_save_edit = array("mode" => "qsearch", "currmod" => 'btb', "class" => 'TravelerDistribution', "submit" => true);
+		} else {
+			TravelerDistributionArTranslator::initData();
+			TravelerDistributionEnTranslator::initData();
+		}
+	}
+
+	/**
+	 * DB_STRUCTURE is the main source of configuration for the class 
+	 *    it is used in all the modules and methods to know how 
+	 *    to handle the class attributes
+	 * @var array
+	 */
+
 	public static $DB_STRUCTURE = array(
 
 
@@ -15,7 +46,7 @@ class BtbTravelerDistributionAfwStructure
 			'STEP' => 1,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'work_branch_id' => array(
@@ -34,14 +65,14 @@ class BtbTravelerDistributionAfwStructure
 			'ANSMODULE' => 'btb',
 			'AUTOCOMPLETE' => false,
 			'RELATION' => 'ManyToOne',
-			'READONLY' => false,
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => true,
 			'DISPLAY' => true,
 			'STEP' => 1,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'traveler_distribution_name' => array(
@@ -64,7 +95,7 @@ class BtbTravelerDistributionAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'front_traveler_type_id' => array(
@@ -89,7 +120,7 @@ class BtbTravelerDistributionAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'front_rows_pct' => array(
@@ -110,7 +141,7 @@ class BtbTravelerDistributionAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'middle_traveler_type_id' => array(
@@ -135,7 +166,7 @@ class BtbTravelerDistributionAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'middle_rows_pct' => array(
@@ -156,7 +187,7 @@ class BtbTravelerDistributionAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'back_traveler_type_id' => array(
@@ -181,7 +212,7 @@ class BtbTravelerDistributionAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'back_rows_pct' => array(
@@ -202,7 +233,7 @@ class BtbTravelerDistributionAfwStructure
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 			'ERROR-CHECK' => true,
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'active' => array(
@@ -217,7 +248,7 @@ class BtbTravelerDistributionAfwStructure
 			'STEP' => 1,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
-			'CSS' => 'width_pct_100',
+			'CSS' => 'width_pct_50',
 		),
 
 		'created_by'         => array(

@@ -21,15 +21,7 @@ class TravelerDistribution extends BtbObject
         public function __construct()
         {
                 parent::__construct("traveler_distribution", "id", "btb");
-                $this->QEDIT_MODE_NEW_OBJECTS_DEFAULT_NUMBER = 15;
-                $this->DISPLAY_FIELD = "traveler_distribution_name";
-                $this->ORDER_BY_FIELDS = "work_branch_id, traveler_distribution_name";
-
-
-                $this->UNIQUE_KEY = array('work_branch_id', 'traveler_distribution_name');
-
-                $this->showQeditErrors = true;
-                $this->showRetrieveErrors = true;
+                BtbTravelerDistributionAfwStructure::initInstance($this);
         }
 
         public static function loadById($id)
@@ -41,6 +33,14 @@ class TravelerDistribution extends BtbObject
                 } else return null;
         }
 
+        public function select_visibilite_horizontale($dropdown = false)
+        {
+                // VH for branch
+                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
+                $this->where($branchIsCond);
+                $selects = [];
+                $this->select_visibilite_horizontale_default($dropdown, $selects);
+        }
 
 
         public static function loadByMainIndex($work_branch_id, $traveler_distribution_name, $create_obj_if_not_found = false)

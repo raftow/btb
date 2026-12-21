@@ -49,8 +49,9 @@ class WbranchEmployee extends BtbObject
         public function select_visibilite_horizontale($dropdown = false)
         {
                 // VH for branch
-                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("me.work_branch_id");
-                $this->where($branchIsCond);
+                $server_db_prefix = AfwSession::config("db_prefix", "nauss_");
+                $branchIsCond = WorkBranch::getCurrentBranchIdsCond("w.id");
+                $this->where("me.orgunit_id in (select orgunit_id from $server_db_prefix" . "btb.work_branch w where $branchIsCond)");
                 $selects = [];
                 $this->select_visibilite_horizontale_default($dropdown, $selects);
         }

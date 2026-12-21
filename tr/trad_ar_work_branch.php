@@ -48,6 +48,7 @@ class WorkBranchArTranslator
                 $trad["work_branch"]["exampleBusList"] = "نماذج المركبات";
 
                 $trad["work_branch"]["employeeList"] = "الموظفون";
+                $trad["work_branch"]["travelerDistributionList"] = "طرق توزيع المقاعد";
                 $trad["work_branch"]["work_service_mfk"] = "الخدمات المفعلة";
                 $trad["work_branch"]["busConventionList"] = "اتفاقيات المركبات الأخرى";
                 $trad["work_branch"]["busConventionList_help"] = "";
@@ -73,7 +74,7 @@ class WorkBranchArTranslator
                 $trad["work_branch"]["step3"] = "الفروع";
                 $trad["work_branch"]["step5"] = "نماذج المركبات";
                 $trad["work_branch"]["step6"] = "اسطول المركبات";
-                $trad["work_branch"]["step7"] = "اتفاقيات المركبات";
+                $trad["work_branch"]["step7"] = "توزيع المقاعد";
                 $trad["work_branch"]["step8"] = "برامج الشركة";
                 $trad["work_branch"]["step9"] = "الفنادق";
                 $trad["work_branch"]["step10"] = "إعدادات الأسعار";

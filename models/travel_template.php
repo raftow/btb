@@ -401,6 +401,30 @@ class TravelTemplate extends BtbObject
         //multi-travel-type
 
 
+        $color = "orange";
+        $title_ar = "تحديث جبري لتوزيع فئات المقاعد والمسافرين";
+        $methodName = "forceUpdateSeatsTravelTypes";
+        $pbms[AfwStringHelper::hzmEncode($methodName)] = array(
+            "METHOD" => $methodName,
+            "COLOR" => $color,
+            "LABEL_AR" => $title_ar,
+            "PUBLIC" => true,
+            "BF-ID" => "",
+            'CONFIRMATION_NEEDED' => true,
+            'CONFIRMATION_QUESTION' => array(
+                'ar' => "هل تريد فعلا تحديث جبري لتوزيع فئات المقاعد والمسافرين؟",
+                'en' => "....."
+            ),
+            'CONFIRMATION_WARNING' => array(
+                'ar' => "عملية غير قابلة للتراجع",
+                'en' => "....."
+            ),
+            'STEP' => 3
+        );
+
+
+
+
 
 
         return $pbms;
@@ -2328,5 +2352,102 @@ class TravelTemplate extends BtbObject
         </tbody>
         </table>";
         return $htmlTable;
+    }
+
+    /**
+     * @return array
+     */
+
+    public function getDistribSeats()
+    {
+        $distribObj = $this->het("traveler_distribution_id");
+        $exampleBusObj = $this->het("example_bus_id");
+
+        if ($distribObj and $exampleBusObj) {
+            $max_rows = $exampleBusObj->getMaxRows();
+            $total_rows_end = 0;
+
+            // front
+            $front_traveler_type_id =  $distribObj->getVal("front_traveler_type_id");
+            $front_rows_pct  =  $distribObj->getVal("front_rows_pct");
+            $front_rows_nb = round($max_rows * $front_rows_pct / 100);
+            $front_rows_start = $total_rows_end + 1;
+            $total_rows_end = $front_rows_end = $front_rows_nb + $front_rows_start - 1;
+
+            // middle
+            $middle_traveler_type_id =  $distribObj->getVal("middle_traveler_type_id");
+            $middle_rows_pct  =  $distribObj->getVal("middle_rows_pct");
+            $middle_rows_nb = round($max_rows * $middle_rows_pct / 100);
+            $middle_rows_start = $total_rows_end + 1;
+            $total_rows_end = $middle_rows_end = $middle_rows_nb + $middle_rows_start - 1;
+
+            // back
+            $back_traveler_type_id =  $distribObj->getVal("back_traveler_type_id");
+            $back_rows_pct  =  $distribObj->getVal("back_rows_pct");
+            $back_rows_nb = round($max_rows * $back_rows_pct / 100);
+            $back_rows_start = $total_rows_end + 1;
+            $total_rows_end = $back_rows_end = $max_rows;
+
+            return [
+                'front' => ['traveler_type_id' => $front_traveler_type_id, 'start' => $front_rows_start, 'end' => $front_rows_end,],
+                'middle' => ['traveler_type_id' => $middle_traveler_type_id, 'start' => $middle_rows_start, 'end' => $middle_rows_end,],
+                'back' => ['traveler_type_id' => $back_traveler_type_id, 'start' => $back_rows_start, 'end' => $back_rows_end,],
+            ];
+        }
+
+        return array();
+    }
+
+
+    /**
+     * @return string
+     */
+
+    public function seatCodeList(int $start, int $end)
+    {
+        $all_seats_arr = [];
+        /**
+         * @var BusTemplate
+         */
+        $busTemplateObj = $this->het("bus_template_id");
+        list($all_cols,) = $busTemplateObj->getCols();
+        foreach ($all_cols as $col) {
+            for ($k = $start; $k <= $end; $k++) {
+                $all_seats_arr[] = $col . $k;
+            }
+        }
+
+        return "'" . implode("','", $all_seats_arr) . "'";
+    }
+
+
+    public function forceUpdateSeatsTravelTypes($lang = 'ar')
+    {
+        $nb = $this->updateSeatTravelType($doForTravelBusId = 0, $forceAll = true);
+        return ["", "$nb seats updated"];
+    }
+
+
+    public function updateSeatTravelType($doForTravelBusId = 0, $forceAll = false)
+    {
+        $nb = 0;
+        $distribSeatsArr = $this->getDistribSeats();
+        foreach ($distribSeatsArr as $distyp => $distribSeatsRow) {
+            $start = $distribSeatsRow['start'];
+            $end = $distribSeatsRow['end'];
+            $list_seat_codes = $this->seatCodeList($start, $end);
+            $traveler_type_id = $distribSeatsRow['traveler_type_id'];
+
+            $tsObj = new TravelSeat();
+            $tsObj->select("travel_template_id", $this->id);
+            if (!$forceAll) $tsObj->where("traveler_type_id = 0 or traveler_type_id is null");
+            if ($doForTravelBusId) $tsObj->select("travel_bus_id", $doForTravelBusId);
+            $tsObj->where("booking_id is null or booking_id=0");
+            $tsObj->where("seat_code in ($list_seat_codes)");
+            $tsObj->set("traveler_type_id", $traveler_type_id);
+            $nb += $tsObj->update(false);
+        }
+
+        return $nb;
     }
 }

@@ -1369,6 +1369,9 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
+		// Y = "نعم كاملا"
+		// N = "لا ليس بعد"
+		// W = "جزئيا"
 		'paid' => array(
 			'STEP' => 8,
 			'FGROUP' => 'payment_infos',
@@ -1390,6 +1393,7 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
+		// vider a chque fois et se baser sur ce qu'il y a dans le portefeuille (Wallet)
 		'payment_data' => array(
 			'STEP' => 8,
 			'FGROUP' => 'payment_infos',
@@ -1412,6 +1416,7 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
+		// vider a chque fois et se baser sur ce qu'il y a dans le portefeuille (Wallet)
 		'payment_mode_id' => array(
 			'STEP' => 8,
 			'FGROUP' => 'payment_infos',
@@ -1436,6 +1441,7 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
+		// vider a chque fois et se baser sur ce qu'il y a dans le portefeuille (Wallet) : calcPaid_part
 		'paid_amount' => array(
 			'STEP' => 8,
 			'FGROUP' => 'payment_infos',
@@ -1454,6 +1460,30 @@ class BtbBookingAfwStructure
 			'TYPE' => 'FLOAT',
 			'FORMAT' => '*.2',
 			'READONLY' => false,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+		),
+
+		'paid_part' => array(
+			'STEP' => 8,
+			'FGROUP' => 'payment_infos',
+			'UNIT' => 'ريال',
+			'UNIT_EN' => 'SAR',
+			'SEARCH' => false,
+			'QSEARCH' => false,
+			'SHOW' => true,
+			'RETRIEVE' => false,
+			'EDIT' => true,
+			'QEDIT' => false,
+			'CSS' => 'width_pct_100',
+			'SIZE' => 32,
+			'MAXLENGTH' => 32,
+			'CATEGORY' => 'FORMULA',
+			'TYPE' => 'FLOAT',
+			'FORMAT' => '*.2',
+			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,
 			'DISPLAY-UGROUPS' => '',

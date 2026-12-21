@@ -7,7 +7,7 @@
  */
 if ($bookingObj) {
 
-    $my_status = $bookingObj->calcStatus($lang, $translate = false);
+    $my_status = $bookingObj->calcStatus("value", $translate = false);
     $travelObj = $bookingObj->het("travel_id");
     if (!$travelObj) throw new AfwRuntimeException("This travel has been deleted");
 

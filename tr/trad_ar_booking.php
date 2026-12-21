@@ -24,8 +24,10 @@ class BookingArTranslator
         $trad["booking"]["status"] = "حالة الحجز";
         $trad["booking"]["status.new"] = "غير مكتمل";
         $trad["booking"]["status.not_paid"] = "محجوز";
-        $trad["booking"]["status.paid"] = "جاري الدفع";  // إما أن العميل يزعم عملية الدفع عبر التحويل البنكي أو أن العميل دفع عبر الدفع الالكتروني ولكن لم يتم تأكيد الدفع بعد
-        $trad["booking"]["status.confirmed"] = "الدفع مؤكد";
+        $trad["booking"]["status.payment_ongoing"] = "جاري الدفع"; // تم الدفع ولكن لم يتم تأكيد الدفع بعد
+        // إما أن العميل يزعم عملية الدفع عبر التحويل البنكي أو أن العميل دفع عبر الدفع الالكتروني ولكن لم يتم تأكيد الدفع بعد
+        $trad["booking"]["status.paid"] = "الدفع مكتمل والحجز مؤكد"; // الدفع مكتمل والحجز مؤكد
+        $trad["booking"]["status.confirmed"] = "الدفع جزئي والحجز مؤكد";
 
         $trad["booking"]["my_seats_booked"] = "المقاعد المحجوزة";
 
@@ -113,9 +115,12 @@ class BookingArTranslator
         $trad["booking"]["email4"] = "البريد الالكتروني";
         $trad["booking"]["traveler4_id"] = "المسافر 4";
         $trad["booking"]["paid"] = "تم السداد ؟";
+        $trad["booking"]["paid.YES"] = "نعم كاملا";
+        $trad["booking"]["paid.NO"] = "لا ليس بعد";
+        $trad["booking"]["paid.EUH"] = "جزئيا";
         $trad["booking"]["payment_data"] = "معلومات السداد";
         $trad["booking"]["payment_mode_id"] = "طريقة السداد الالكتروني";
-        $trad["booking"]["paid_amount"] = "المبلغ المسدد";
+        $trad["booking"]["paid_amount"] = "المبلغ بصدد السداد";
         $trad["booking"]["discount"] = "خصم المندوب";
         $trad["booking"]["div_billing"] = "الفاتورة";
         $trad["booking"]["confirmed"] = "تم استلام المبلغ وتأكيد الحجز";

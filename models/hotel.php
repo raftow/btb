@@ -156,31 +156,25 @@ class Hotel extends BtbObject
 
     public function getDisplay($lang = "ar")
     {
-
-        $data = array();
-        $link = array();
-
-
-        // list($data[0], $link[0]) = $this->displayAttribute("city_id", false, $lang);
-        list($data["ar"], $link["ar"]) = $this->displayAttribute("name_ar", false, $lang);
+        list($company, $link) = $this->displayAttribute("work_branch_id", false, $lang);
+        $name = $this->getVal("name_$lang");
         $stars = intval($this->getVal("stars"));
         $stars_html = str_repeat("&starf;", $stars);
 
-        return $data[$lang] . " " . $stars_html;
+        return $name . " " . $stars_html . " " . $company;
     }
 
-    public function getDropDownDisplay($lang = "ar")
+    public function getShortDisplay($lang = "ar")
     {
+        list($company, $link) = $this->displayAttribute("work_branch_id", false, $lang);
+        $name = $this->getVal("name_$lang");
+        // $stars = intval($this->getVal("stars"));
+        // $stars_html = str_repeat("&starf;", $stars);
 
-        $data = array();
-        $link = array();
-
-
-        list($data[0], $link[0]) = $this->displayAttribute("work_branch_id", false, $lang);
-        $data[1] = $this->getVal("name_$lang");
-
-        return $data[0] . " " . $data[1];
+        return $name . " " . $company;
     }
+
+
 
 
     public function isAlreadyBooked()
