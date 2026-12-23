@@ -17,7 +17,7 @@ class BtbBookingAfwStructure
 			$obj->UNIQUE_KEY = array('travel_id', 'crm_customer_id', 'traveler_group_type_id');
 			$obj->OwnedBy = array('module' => "btb", 'afw' => "Travel");
 			$obj->editByStep = true;
-			$obj->editNbSteps = 13;
+			$obj->editNbSteps = 14;
 			$obj->showQeditErrors = true;
 			$obj->showRetrieveErrors = true;
 			$obj->general_check_errors = true;
@@ -468,7 +468,7 @@ class BtbBookingAfwStructure
 
 
 		'conditions' => array(
-			'STEP' => 13,
+			'STEP' => 14,
 			'FGROUP' => 'conditions',
 			'SHOW' => true,
 			'RETRIEVE' => false,
@@ -490,7 +490,7 @@ class BtbBookingAfwStructure
 		),
 
 		'capproval' => array(
-			'STEP' => 13,
+			'STEP' => 14,
 			'FGROUP' => 'conditions',
 			'SEARCH' => false,
 			'QSEARCH' => false,
@@ -1369,52 +1369,9 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
-		// Y = "نعم كاملا"
-		// N = "لا ليس بعد"
-		// W = "جزئيا"
-		'paid' => array(
-			'STEP' => 8,
-			'FGROUP' => 'payment_infos',
-			'SEARCH' => false,
-			'QSEARCH' => false,
-			'SHOW' => true,
-			'RETRIEVE' => false,
-			'EDIT' => true,
-			'QEDIT' => false,
-			'CSS' => 'width_pct_100',
-			'SIZE' => 32,
-			'MAXLENGTH' => 32,
-			'UTF8' => false,
-			'TYPE' => 'YN',
-			'READONLY' => false,
-			'SEARCH-BY-ONE' => false,
-			'DISPLAY' => true,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-		),
 
-		// vider a chque fois et se baser sur ce qu'il y a dans le portefeuille (Wallet)
-		'payment_data' => array(
-			'STEP' => 8,
-			'FGROUP' => 'payment_infos',
-			'SEARCH' => false,
-			'QSEARCH' => false,
-			'SHOW' => false,
-			'RETRIEVE' => false,
-			'EDIT' => true,
-			'QEDIT' => false,
-			'CSS' => 'width_pct_100',
-			'SIZE' => 64,
-			'MAXLENGTH' => 64,
-			'CHAR_TEMPLATE' => '',
-			'UTF8' => true,
-			'TYPE' => 'TEXT',
-			'READONLY' => false,
-			'SEARCH-BY-ONE' => false,
-			'DISPLAY' => false,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-		),
+
+
 
 		// vider a chque fois et se baser sur ce qu'il y a dans le portefeuille (Wallet)
 		'payment_mode_id' => array(
@@ -1426,7 +1383,7 @@ class BtbBookingAfwStructure
 			'SHOW' => true,
 			'RETRIEVE' => false,
 			'EDIT' => true,
-			'READONLY' => true,
+			'READONLY' => false,
 			'CSS' => 'width_pct_100',
 			'SIZE' => 32,
 			'MAXLENGTH' => 32,
@@ -1466,29 +1423,29 @@ class BtbBookingAfwStructure
 			'EDIT-UGROUPS' => '',
 		),
 
-		'paid_part' => array(
+		// vider a chque fois et se baser sur ce qu'il y a dans le portefeuille (Wallet)
+		'payment_data' => array(
 			'STEP' => 8,
 			'FGROUP' => 'payment_infos',
-			'UNIT' => 'ريال',
-			'UNIT_EN' => 'SAR',
 			'SEARCH' => false,
 			'QSEARCH' => false,
-			'SHOW' => true,
+			'SHOW' => false,
 			'RETRIEVE' => false,
 			'EDIT' => true,
 			'QEDIT' => false,
 			'CSS' => 'width_pct_100',
-			'SIZE' => 32,
-			'MAXLENGTH' => 32,
-			'CATEGORY' => 'FORMULA',
-			'TYPE' => 'FLOAT',
-			'FORMAT' => '*.2',
-			'READONLY' => true,
+			'SIZE' => 64,
+			'MAXLENGTH' => 64,
+			'CHAR_TEMPLATE' => '',
+			'UTF8' => true,
+			'TYPE' => 'TEXT',
+			'READONLY' => false,
 			'SEARCH-BY-ONE' => false,
-			'DISPLAY' => true,
+			'DISPLAY' => false,
 			'DISPLAY-UGROUPS' => '',
 			'EDIT-UGROUPS' => '',
 		),
+
 
 		'confirmed' => array(
 			'STEP' => 8,
@@ -1529,35 +1486,7 @@ class BtbBookingAfwStructure
 			'CSS' => 'width_pct_100',
 		),
 
-		'status' => array(
-			'STEP' => 8,
-			'EDIT' => true,
-			'SHOW' => true,
-			'RETRIEVE' => true,
-			'CSS' => 'width_pct_50',
-			'TYPE' => 'TEXT',
-			'READONLY' => true,
-			'CATEGORY' => 'FORMULA',
-			'FORMULA-EASY' => true,
-			'SEARCH-BY-ONE' => '',
-			'DISPLAY' => true,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-		),
 
-		'status_date' => array(
-			'STEP' => 8,
-			'SHOW' => true,
-			'RETRIEVE' => true,
-			'EDIT' => true,
-			'TYPE' => 'GDAT',
-			'CSS' => 'width_pct_50',
-			'READONLY' => true,
-			'SEARCH-BY-ONE' => '',
-			'DISPLAY' => true,
-			'DISPLAY-UGROUPS' => '',
-			'EDIT-UGROUPS' => '',
-		),
 
 		'full_name1' => array(
 			'STEP' => 9,
@@ -3526,6 +3455,82 @@ class BtbBookingAfwStructure
 			'ANSWER' => 'room_day',
 			'ANSMODULE' => 'btb',
 			'ITEM' => 'booking_id',
+			'READONLY' => true,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+		),
+
+		'status' => array(
+			'STEP' => 13,
+			'EDIT' => true,
+			'SHOW' => true,
+			'RETRIEVE' => true,
+			'CSS' => 'width_pct_50',
+			'TYPE' => 'TEXT',
+			'READONLY' => true,
+			'CATEGORY' => 'FORMULA',
+			'FORMULA-EASY' => true,
+			'SEARCH-BY-ONE' => '',
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+		),
+
+		'status_date' => array(
+			'STEP' => 13,
+			'SHOW' => true,
+			'RETRIEVE' => true,
+			'EDIT' => true,
+			'TYPE' => 'GDAT',
+			'CSS' => 'width_pct_50',
+			'READONLY' => true,
+			'SEARCH-BY-ONE' => '',
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+		),
+
+		// Y = "نعم كاملا"
+		// N = "لا ليس بعد"
+		// W = "جزئيا"
+		'paid' => array(
+			'STEP' => 13,
+			'SEARCH' => false,
+			'QSEARCH' => false,
+			'SHOW' => true,
+			'RETRIEVE' => false,
+			'EDIT' => true,
+			'QEDIT' => false,
+			'CSS' => 'width_pct_100',
+			'SIZE' => 32,
+			'MAXLENGTH' => 32,
+			'UTF8' => false,
+			'TYPE' => 'YN',
+			'READONLY' => true,
+			'SEARCH-BY-ONE' => false,
+			'DISPLAY' => true,
+			'DISPLAY-UGROUPS' => '',
+			'EDIT-UGROUPS' => '',
+		),
+
+		'paid_part' => array(
+			'STEP' => 13,
+			'UNIT' => 'ريال',
+			'UNIT_EN' => 'SAR',
+			'SEARCH' => false,
+			'QSEARCH' => false,
+			'SHOW' => true,
+			'RETRIEVE' => false,
+			'EDIT' => true,
+			'QEDIT' => false,
+			'CSS' => 'width_pct_100',
+			'SIZE' => 32,
+			'MAXLENGTH' => 32,
+			'CATEGORY' => 'FORMULA',
+			'TYPE' => 'FLOAT',
+			'FORMAT' => '*.2',
 			'READONLY' => true,
 			'SEARCH-BY-ONE' => false,
 			'DISPLAY' => true,

@@ -114,11 +114,13 @@ class BookingArTranslator
         $trad["booking"]["mobile4"] = "الجوال";
         $trad["booking"]["email4"] = "البريد الالكتروني";
         $trad["booking"]["traveler4_id"] = "المسافر 4";
+
         $trad["booking"]["paid"] = "تم السداد ؟";
         $trad["booking"]["paid.YES"] = "نعم كاملا";
         $trad["booking"]["paid.NO"] = "لا ليس بعد";
         $trad["booking"]["paid.EUH"] = "جزئيا";
-        $trad["booking"]["payment_data"] = "معلومات السداد";
+        $trad["booking"]["paid_part"] = "الجزء المسدد";
+        $trad["booking"]["payment_data"] = "معلومات السداد / الرقم المرجعي";
         $trad["booking"]["payment_mode_id"] = "طريقة السداد الالكتروني";
         $trad["booking"]["paid_amount"] = "المبلغ بصدد السداد";
         $trad["booking"]["discount"] = "خصم المندوب";
@@ -208,7 +210,8 @@ class BookingArTranslator
         $trad["booking"]["step10"] = "بيانات المسافرين (2)";
         $trad["booking"]["step11"] = "بيانات المسافرين (3)";
         $trad["booking"]["step12"] = "الغرف";
-        $trad["booking"]["step13"] = "الشروط";
+        $trad["booking"]["step13"] = "حالة الحجز والسداد";
+        $trad["booking"]["step14"] = "الشروط";
 
 
         $trad["booking"]["roomDayList"] = "الغرف المحجوزة";

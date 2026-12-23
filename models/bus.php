@@ -1418,7 +1418,7 @@ class Bus extends BtbObject
                 return $this->getAttachedFileWithType(self::$doc_type_internal_photo);
         }
 
-        public function calcPhotoGalery($maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = false, $already_photos_arr = array(), $galery_css = "gallery-items", $img_style = "width: 320px; height:auto;")
+        public function calcPhotoGalery($what = 'value', $maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = false, $already_photos_arr = array(), $galery_css = "gallery-items", $img_style = "width: 320px; height:auto;")
         {
                 list($photoPathList, $title_arr) = $this->getPhotoPathList();
                 $busObjId = $this->getId();

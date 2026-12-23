@@ -894,13 +894,16 @@ class BookingController extends AfwStepsController
                 $custObj = $bookingObj->het("crm_customer_id");
                 if ($bookingObj) {
                         $data["step_infos"]["رقم الحجز"] = $bookingObj->getBookingReference();
-                        $data["step_infos"]["مجموعة المسافرين"] = $bookingObj->decode("traveler_group_type_id");
+                        $data["step_infos"]["فئة المسافرين"] = $bookingObj->decode("traveler_group_type_id");
+                        $data["step_infos"]["المقاعد"] = $bookingObj->my_seats_info($lang);
+                        $data["step_infos"]["الفندق"] = $bookingObj->my_hotels($lang);
+                        $data["step_infos"]["التاريخ"] = $bookingObj->my_dates($lang);
                         $total_amount = $bookingObj->myTotalAmount();
                         if ($total_amount) {
                                 $data["step_infos"]["قيمة التذكرة"] = $total_amount . " ريال";
                         }
                 }
-                if ($custObj) $data["step_infos"]["العميل"] = $custObj->getShortDisplay($lang);
+                if ($custObj) $data["step_infos"]["صاحب الحجز"] = $custObj->getShortDisplay($lang);
 
                 return $data;
         }

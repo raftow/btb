@@ -34,8 +34,6 @@ class BtbTravelHotelAfwStructure
 			'ANSWER' => 'city',
 			'ANSMODULE' => 'ums',
 			'ALL_FGROUP' => true,
-			'CATEGORY' => 'SHORTCUT',
-			'SHORTCUT' => 'hotel_id.city_id',
 			'READONLY' => true,
 			'ALL-RETRIEVE' => true,
 			'SEARCH-BY-ONE' => true,

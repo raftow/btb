@@ -65,11 +65,14 @@ class TravelHotel extends BtbObject
 
 
 
-    public static function loadByMainIndex($hotel_id, $travel_id, $create_obj_if_not_found = false)
+    public static function loadByMainIndex(int $hotel_id, int $travel_id, $create_obj_if_not_found = false, $city_id = 0)
     {
         $obj = new TravelHotel();
         if (!$hotel_id) throw new AfwRuntimeException("loadByMainIndex : hotel_id is mandatory field");
         if (!$travel_id) throw new AfwRuntimeException("loadByMainIndex : travel_id is mandatory field");
+        if ($create_obj_if_not_found) {
+            if (!$city_id) throw new AfwRuntimeException("loadByMainIndex : city_id is mandatory field when creating/updating the travel hotel");
+        }
         global $cacheSys;
         if ($cacheSys) {
             $obj = $cacheSys->getFromCache("btb", "travel_hotel", "$travel_id-/-$hotel_id", $context = "travel_hotel::loadByMainIndex($hotel_id, $travel_id)");
@@ -84,11 +87,14 @@ class TravelHotel extends BtbObject
             $obj->select("travel_id", $travel_id);
 
             if ($obj->load()) {
-                if ($create_obj_if_not_found) $obj->activate();
+                if ($create_obj_if_not_found) {
+                    $obj->set("city_id", $city_id);
+                    $obj->activate();
+                }
             } elseif ($create_obj_if_not_found) {
                 $obj->set("hotel_id", $hotel_id);
                 $obj->set("travel_id", $travel_id);
-
+                $obj->set("city_id", $city_id);
                 $obj->insert();
                 $obj->is_new = true;
             } else $obj = null;
@@ -226,11 +232,11 @@ class TravelHotel extends BtbObject
                 if (!$simul) $this->execQuery("delete from ${server_db_prefix}btb.room_day where travel_hotel_id = '$id'");
 
                 // btb.travel_bed-فندق الرحلة	travel_hotel_id  أنا تفاصيل لها-OneToMany
-
-                $obj = new TravelBed();
-                $obj->where("travel_hotel_id = '$id' and active='Y' and booking_id > 0");
-                $nbRecords = $obj->count();
+                // $obj = new TravelBed();
+                // $obj->where("travel_hotel_id = '$id' and active='Y' and booking_id > 0");
+                // $nbRecords = $obj->count();
                 // check if there's no record that block the delete operation
+                /*
                 if ($nbRecords > 0) {
                     $this->deleteNotAllowedReason = "لا يمكن حذف هذا الفندق بسبب أن فيه أسرّة محجوزة حاليا";
                     return false;
@@ -238,7 +244,7 @@ class TravelHotel extends BtbObject
                 // if there's no record that block the delete operation perform the delete of the other records linked with me and deletable
                 if (!$simul) $this->execQuery("delete from ${server_db_prefix}btb.travel_bed where travel_hotel_id = '$id'");
 
-
+                */
 
                 // FK part of me - deletable 
 
@@ -254,7 +260,7 @@ class TravelHotel extends BtbObject
                 // btb.room_day-فندق الرحلة	travel_hotel_id  أنا تفاصيل لها-OneToMany
                 if (!$simul) $this->execQuery("update ${server_db_prefix}btb.room_day set travel_hotel_id='$id_replace' where travel_hotel_id='$id' ");
                 // btb.travel_bed-فندق الرحلة	travel_hotel_id  أنا تفاصيل لها-OneToMany
-                if (!$simul) $this->execQuery("update ${server_db_prefix}btb.travel_bed set travel_hotel_id='$id_replace' where travel_hotel_id='$id' ");
+                // if (!$simul) $this->execQuery("update ${server_db_prefix}btb.travel_bed set travel_hotel_id='$id_replace' where travel_hotel_id='$id' ");
 
 
                 // MFK

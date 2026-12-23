@@ -183,6 +183,15 @@ class Travel extends BtbObject
                 return $this->getVal("travel_name_$lang") . " " . $this->decode("travel_date");
         }
 
+        public function getDatesDisplay($lang = "ar")
+        {
+                $result = [];
+                $result[] = $this->decode("travel_dow", '', false, $lang) . " " . $this->decode("travel_gdate");
+                $result[] = $this->decode("return_dow", '', false, $lang) . " " . $this->decode("return_gdate");
+
+                return implode("<br>", $result);
+        }
+
 
         protected function getOtherLinksArray($mode, $genereLog = false, $step = "all")
         {
@@ -750,6 +759,13 @@ class Travel extends BtbObject
                 }
         }
 
+
+        public function getHotelList(int $city_id)
+        {
+                $travelHotelList = $this->getRelation("travelHotelList")->resetWhere("city_id = $city_id")->getList();
+                return AfwLoadHelper::loadFKAttributeFromList($travelHotelList, "hotel_id");
+        }
+
         public function approveHotels($lang = "ar", $commit = true)
         {
                 if (intval($this->getVal("travel_status_id")) < self::$TRAVEL_STATUS_ORGANIZE) {
@@ -1196,6 +1212,7 @@ class Travel extends BtbObject
                                 /**
                                  * @var Hotel $hotelItem
                                  */
+                                $city_id = $hotelItem->getVal("city_id");
                                 // @todo from settings
                                 $tab_roomsize_coef = array(2 => 4.0, 3 => 6.0, 4 => 8.0, 5 => 6.0, 6 => 2.0);
                                 foreach ($tab_roomsize_coef as $roomsize => $coefrs) {
@@ -1211,7 +1228,7 @@ class Travel extends BtbObject
                                 if (($specific_hotel_id == 0) or ($specific_hotel_id == $hotelItemId)) {
                                         if ($specific_hotel_id == $hotelItemId) $specificHotelItem = $hotelItem;
                                         $nb_hotels++;
-                                        $thObj = TravelHotel::loadByMainIndex($hotelItemId, $travel_id, $create_obj_if_not_found = true);
+                                        $thObj = TravelHotel::loadByMainIndex($hotelItemId, $travel_id, $create_obj_if_not_found = true, $city_id);
                                         $thObj->set("booking_start_date", AfwDateHelper::to_hijri($arrival_date));
                                         $thObj->set("booking_start_time", $arrival_time);
                                         $thObj->set("booking_end_date", AfwDateHelper::to_hijri($leave_date));
@@ -1602,7 +1619,7 @@ class Travel extends BtbObject
                         if ($travelBusItem) {
                                 $busObj = $travelBusItem->het("bus_id");
                                 $html_bus = "";
-                                if ($busObj) list($html_bus, $already_photos_arr) = $busObj->calcPhotoGalery($maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = true, $already_photos_arr, $galery_css = "new_gallery", $img_style = "");
+                                if ($busObj) list($html_bus, $already_photos_arr) = $busObj->calcPhotoGalery($what = 'value', $maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = true, $already_photos_arr, $galery_css = "new_gallery", $img_style = "");
                                 if ($html_bus) {
                                         $item_title = $busObj->getShortDisplay();
                                         $html .= "<div class='galery_item_title bus$busObj->id'>$item_title</div>";
@@ -1627,7 +1644,7 @@ class Travel extends BtbObject
                                         $item_title = $hotelObj->showAttribute("city_id") . " - " . $hotelObj->getShortDisplay();
                                         $html .= "<div class='galery_item_title'>$item_title</div>";
                                         $html_hotel = "";
-                                        if ($hotelObj) list($html_hotel, $already_photos_arr) = $hotelObj->calcPhotoGalery($maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = true, $already_photos_arr, $galery_css = "new_gallery", $img_style = "");
+                                        if ($hotelObj) list($html_hotel, $already_photos_arr) = $hotelObj->calcPhotoGalery($what = 'value', $maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = true, $already_photos_arr, $galery_css = "new_gallery", $img_style = "");
                                         if ($html_hotel) $html .= $html_hotel;
                                 }
                         }

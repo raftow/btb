@@ -690,6 +690,46 @@ class Booking extends BtbObject
         }
 
 
+        public function my_dates($lang = 'ar')
+        {
+                $travelObj = $this->het("travel_id");
+                if (!$travelObj) return "يبدوا أن الرحلة ملغاة";
+                return $travelObj->getDatesDisplay($lang);
+        }
+
+        public function my_hotels($lang = 'ar')
+        {
+                $travelObj = $this->het("travel_id");
+                if (!$travelObj) return "يبدوا أن الرحلة ملغاة";
+                $travelTemp = $travelObj->het("travel_template_id");
+                if (!$travelTemp) return "يبدوا أن البرنامج ملغى";
+
+                $result = [];
+
+                $trips_nb = intval($travelTemp->getVal("trips_nb"));
+                for ($trip = 1; $trip < $trips_nb; $trip++) {
+                        $hotelObj = $this->het("hotel$trip" . "_id");
+                        if ($hotelObj) $result[] = $hotelObj->getLongDisplay($lang);
+                }
+
+                return implode("<br>", $result);
+        }
+
+        public function my_seats_info($lang = 'ar')
+        {
+                $seats_fx_nb = intval($this->getVal("seats_fx_nb"));
+                $seats_nb = intval($this->getVal("seats_nb"));
+
+                $seats_m_nb = $seats_nb - $seats_fx_nb;
+
+                $return = [];
+                if ($seats_m_nb) $return[] = "$seats_m_nb مقعد رجالي";
+                $sep = " و";
+                if ($seats_fx_nb) $return[] = "$seats_fx_nb مقعد عوائل/نسائي";
+
+                return implode($sep, $return);
+        }
+
         public function beforeMaj($id, $fields_updated)
         {
                 $toReGenereBilling = false;
@@ -1232,11 +1272,11 @@ class Booking extends BtbObject
                                         return array("لم يتم اختيار الفندق في " . $cityObj->getDisplay($lang) . " يتعذر حجز الغرف", "");
                                 }
                                 $hotelId = $hotelObj->getId();
-                                $hotelName = $hotelObj->getDisplay($lang);
+                                $hotelName = $hotelObj->getLongDisplay($lang);
 
                                 $thObj = TravelHotel::loadByMainIndex($hotelId, $travel_id, $create_obj_if_not_found = false);
                                 if (!$thObj) {
-                                        return array("لم يعد الفندق $hotelName يقبل حجوزات لهذه الرحلة أو تم إلغاؤه رجاء إعادة تغيير الحجز على فندق آخر بالرجوع إلى الخطوة 'بيانات الحجز'", "");
+                                        return array("لم يعد الفندق $hotelName يقبل حجوزات لهذه الرحلة يرجى إلغاء هذا الحجز وإعادته من جديد. ينبغي أن يطمئن العميل إلى أن المبلغ المدفوع محفوظ وسيتم استخدامه في الحجز الجديد أو يتم إعادته إلى محفظة العميل", ""); // أو تم إلغاؤه رجاء إعادة تغيير الحجز على فندق آخر بالرجوع إلى الخطوة 'بيانات الحجز
                                 }
 
                                 // beds in hotel
@@ -2365,7 +2405,13 @@ class Booking extends BtbObject
 
                 $hotelList = array();
                 for ($trip = 1; $trip < $data["trips_nb"]; $trip++) {
-                        $hotelList[$trip] = $templateObj->get("city${trip}_hotel_mfk");
+                        // This below is not correct we should not use the hotels of travel template
+                        // because this can change and the current travel will keep its hotels
+                        // so take from travel not from travel template
+                        // $hotelList[$trip] = $templateObj->get("city${trip}_hotel_mfk");
+
+                        // new correct solution
+                        $hotelList[$trip] =  $travelObj->getHotelList($cityList[$trip]->id);
                 }
                 $data["hotelList"] = $hotelList;
                 $data["hotel1_id"] = $this->getVal("hotel1_id");

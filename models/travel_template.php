@@ -55,6 +55,8 @@ class TravelTemplate extends BtbObject
     public static $MODULE            = "btb";
     public static $TABLE            = "";
     public static $DB_STRUCTURE = null;
+
+    public $travelListCount = -99;
     public function __construct()
     {
         parent::__construct("travel_template", "id", "btb");
@@ -77,6 +79,12 @@ class TravelTemplate extends BtbObject
         $this->where($branchIsCond);
         $selects = [];
         $this->select_visibilite_horizontale_default($dropdown, $selects);
+    }
+
+
+    public function travelsExists(string $field_name, string $col_struct)
+    {
+        return ($this->getTravelListCount() > 0);
     }
 
 
@@ -1950,6 +1958,12 @@ class TravelTemplate extends BtbObject
         return $durn; // @todo : take in consideration times ?
     }
 
+
+    public function getTravelListCount()
+    {
+        if ($this->travelListCount < 0) $this->travelListCount = $this->getRelation("travelList")->count();
+        return $this->travelListCount;
+    }
 
     public function copyMeToOtherCompany(int $work_branch_id)
     {

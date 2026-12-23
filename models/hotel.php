@@ -156,25 +156,48 @@ class Hotel extends BtbObject
 
     public function getDisplay($lang = "ar")
     {
-        list($company, $link) = $this->displayAttribute("work_branch_id", false, $lang);
-        $name = $this->getVal("name_$lang");
-        $stars = intval($this->getVal("stars"));
-        $stars_html = str_repeat("&starf;", $stars);
+        return $this->getCompleteDisplay($lang, true, false, true, "");
+    }
 
-        return $name . " " . $stars_html . " " . $company;
+    public function getCompleteDisplay($lang = "ar", $show_company = true, $show_city = true, $show_stars = true, $br = "<br>")
+    {
+        $result = [];
+
+        $name = $this->getVal("name_$lang");
+        $result[] = $name;
+
+        if ($show_city) {
+            list($city, $link) = $this->displayAttribute("city_id", false, $lang);
+            $result[] = $city;
+        }
+
+        if ($show_company) {
+            list($company, $link) = $this->displayAttribute("work_branch_id", false, $lang);
+            $result[] = $br . $company;
+        }
+
+
+
+
+        if ($show_stars) {
+            $stars = intval($this->getVal("stars"));
+            $result[] = $br . str_repeat("&starf;", $stars);
+        }
+
+
+
+        return implode(" ", $result);
     }
 
     public function getShortDisplay($lang = "ar")
     {
-        list($company, $link) = $this->displayAttribute("work_branch_id", false, $lang);
-        $name = $this->getVal("name_$lang");
-        // $stars = intval($this->getVal("stars"));
-        // $stars_html = str_repeat("&starf;", $stars);
-
-        return $name . " " . $company;
+        return $this->getCompleteDisplay($lang, true, false, false, "");
     }
 
-
+    public function getLongDisplay($lang = "ar")
+    {
+        return $this->getCompleteDisplay($lang, true, true, true);
+    }
 
 
     public function isAlreadyBooked()
@@ -620,7 +643,7 @@ class Hotel extends BtbObject
     }
 
 
-    public function calcPhotoGalery($maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = false, $already_photos_arr = array(), $galery_css = "gallery-items", $img_style = "width: 320px; height:auto;")
+    public function calcPhotoGalery($what = 'value', $maxPhoto = 4, $put_default_photo = false, $dont_repeat_photo = false, $already_photos_arr = array(), $galery_css = "gallery-items", $img_style = "width: 320px; height:auto;")
     {
         list($photoPathList, $title_arr) = $this->getPhotoPathList();
         $hotelObjId = $this->getId();
